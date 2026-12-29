@@ -1,0 +1,201 @@
+import { useMemo, useState } from "react";
+import { ScrollView, View } from "react-native";
+import { useAuth } from "@/auth/AuthProvider";
+import { useDrinks } from "@/data/drinks";
+import { useCollection } from "@/data/hooks";
+import { useRates } from "@/data/rates";
+import { daysSinceLast, periodStats, volumeBuckets, type Bucket } from "@/data/stats";
+import { useI18n } from "@/i18n/I18nProvider";
+import { useTheme } from "@/theme/ThemeProvider";
+import { radius, spacing } from "@/theme/tokens";
+import { capitalize, formatMonthName, formatShortDay, parseLocalDate, weekdayNames } from "@/utils/dates";
+import { formatMoney } from "@/utils/money";
+import { currentPeriod, formatPeriod, isLatestPeriod, shiftPeriod, type PeriodRange } from "@/utils/periods";
+import { useToday } from "@/utils/useToday";
+import { formatVolume } from "@/utils/volume";
+import { AppText } from "@/components/AppText";
+import { DrinkIcon, EmptyGlass } from "@/components/DrinkIcon";
+import { IconButton } from "@/components/IconButton";
+import { ScreenHeader } from "@/components/ScreenHeader";
+import { SegmentedSwitch } from "@/components/SegmentedSwitch";
+import { Bars, ChartCard } from "@/components/stats/Bars";
+import { ShareRing } from "@/components/stats/ShareRing";
+import { StatTile } from "@/components/stats/StatTile";
+
+type Span = "week" | "month" | "year" | "all";
+const SPANS: Span[] = ["week", "month", "year", "all"];
+
+export default function StatsScreen() {
+  const { colors } = useTheme();
+  const { t, lang } = useI18n();
+  const { user } = useAuth();
+  const today = useToday();
+  const entries = useCollection("entries");
+  const drinks = useDrinks();
+  const rates = useRates();
+  const firstDay = user?.settings.firstDayOfWeek ?? 1;
+  const currency = user?.baseCurrency ?? "USD";
+
+  const [span, setSpan] = useState<Span>("month");
+  // null: the period that includes today.
+  const [moved, setMoved] = useState<PeriodRange | null>(null);
+
+  const range = useMemo<PeriodRange>(() => {
+    if (span !== "all") return moved ?? currentPeriod(span, firstDay);
+    const first = entries.reduce((earliest, entry) => (entry.date < earliest ? entry.date : earliest), today);
+    return { kind: "custom", start: first, end: today };
+  }, [span, moved, firstDay, entries, today]);
+
+  const stats = useMemo(() => periodStats(entries, range, today, currency, rates), [entries, range, today, currency, rates]);
+  const buckets = useMemo(() => volumeBuckets(entries, range), [entries, range]);
+  const since = useMemo(() => daysSinceLast(entries, today), [entries, today]);
+  const money = (minor: number) => formatMoney(Math.round(minor / 100) * 100, currency, lang);
+
+  const weekdayShort = weekdayNames(lang, firstDay);
+  const bucketNames = (bucket: Bucket, index: number) => {
+    const date = parseLocalDate(bucket.start);
+    if (bucket.key.length === 4) return { axis: bucket.key, title: bucket.key };
+    if (bucket.key.length === 7) {
+      const every = Math.ceil(buckets.length / 12);
+      const name = formatMonthName(date.getFullYear(), date.getMonth(), lang);
+      // The month's number: short names of twelve months don't fit side by side in every language.
+      return { axis: index % every === 0 ? String(date.getMonth() + 1) : "", title: `${name} ${date.getFullYear()}` };
+    }
+    const title = formatShortDay(bucket.start, lang);
+    if (range.kind === "week") return { axis: weekdayShort[index], title };
+    return { axis: index === 0 || (index + 1) % 5 === 0 ? String(index + 1) : "", title };
+  };
+
+  const topVolume = stats.drinks[0]?.volume ?? 0;
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <ScreenHeader title={t("nav.stats")} left="none">
+        <View style={{ paddingHorizontal: spacing.md, gap: spacing.xs }}>
+          <SegmentedSwitch
+            compact
+            options={SPANS.map((value) => ({ value, label: t(value === "all" ? "stats.all" : `periods.${value}`) }))}
+            value={span}
+            onChange={(next) => {
+              setSpan(next);
+              setMoved(null);
+            }}
+          />
+          <View style={{ height: 40, flexDirection: "row", alignItems: "center" }}>
+            {span !== "all" && <IconButton icon="chevron-left" label={t("periods.previous")} plain onPress={() => setMoved(shiftPeriod(range, -1, firstDay))} />}
+            <AppText variant="label" style={{ flex: 1, textAlign: "center" }}>
+              {capitalize(formatPeriod(range, lang))}
+            </AppText>
+            {span !== "all" && (
+              <View style={{ opacity: isLatestPeriod(range) ? 0.25 : 1 }}>
+                <IconButton
+                  icon="chevron-right"
+                  label={t("periods.next")}
+                  plain
+                  onPress={isLatestPeriod(range) ? undefined : () => setMoved(shiftPeriod(range, 1, firstDay))}
+                />
+              </View>
+            )}
+          </View>
+        </View>
+      </ScreenHeader>
+
+      <ScrollView contentContainerStyle={{ padding: spacing.md, gap: spacing.sm, paddingBottom: spacing.lg }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.lg, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface }}>
+          <ShareRing share={stats.share} label={t("stats.daysDrank")} />
+          <View style={{ flex: 1, gap: spacing.md }}>
+            <View>
+              <AppText variant="caption" secondary>
+                {t("stats.daysDrank")}
+              </AppText>
+              <AppText variant="title">
+                {stats.drankDays}
+                <AppText secondary>{` / ${stats.knownDays}`}</AppText>
+              </AppText>
+            </View>
+            <View>
+              <AppText variant="caption" secondary>
+                {t("stats.soberDays")}
+              </AppText>
+              <AppText variant="title">{stats.soberDays}</AppText>
+            </View>
+          </View>
+        </View>
+
+        <View style={{ flexDirection: "row", gap: spacing.sm }}>
+          <StatTile label={t("entry.volume")} value={formatVolume(stats.volume, lang, t)} />
+          <StatTile label={t("stats.pure")} value={formatVolume(stats.pureAlcohol, lang, t)} />
+          <StatTile label={t("stats.spent")} value={money(stats.spent)} />
+        </View>
+        <View style={{ flexDirection: "row", gap: spacing.sm }}>
+          <StatTile label={t("stats.longest")} value={String(stats.longestSober)} />
+          <StatTile label={t("stats.since")} value={since === null ? "—" : String(since)} />
+        </View>
+
+        {stats.drinks.length === 0 ? (
+          <View style={{ alignItems: "center", gap: spacing.md, padding: spacing.xl, borderRadius: radius.md, backgroundColor: colors.surface }}>
+            <EmptyGlass size={72} />
+            <AppText secondary style={{ textAlign: "center" }}>
+              {t("stats.empty")}
+            </AppText>
+          </View>
+        ) : (
+          <>
+            <ChartCard title={t("entry.volume")}>
+              <Bars
+                key={`${range.kind}-${range.start}`}
+                items={buckets.map((bucket, index) => ({ key: bucket.key, value: bucket.volume, text: formatVolume(bucket.volume, lang, t), ...bucketNames(bucket, index) }))}
+              />
+            </ChartCard>
+
+            {span !== "week" && (
+              <ChartCard title={t("stats.weekdays")}>
+                <Bars
+                  key={`${range.kind}-${range.start}`}
+                  max={100}
+                  items={weekdayShort.map((name, index) => {
+                    const { drank, known } = stats.weekdays[(firstDay + index) % 7];
+                    const share = known ? Math.round((drank / known) * 100) : 0;
+                    return { key: name, axis: name, value: share, title: `${name}, ${drank} / ${known}`, text: `${share}%` };
+                  })}
+                />
+              </ChartCard>
+            )}
+
+            <ChartCard title={t("stats.drinks")}>
+              {stats.drinks.map((total) => {
+                const drink = drinks.get(total.drinkId);
+                return (
+                  <View key={total.drinkId} accessible style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                    <DrinkIcon look={drink.look} size={44} />
+                    <View style={{ flex: 1, gap: 6 }}>
+                      <View style={{ flexDirection: "row", alignItems: "baseline", gap: spacing.sm }}>
+                        <AppText numberOfLines={1} style={{ flexShrink: 1 }}>
+                          {drink.name}
+                        </AppText>
+                        <AppText variant="caption" secondary style={{ flex: 1 }}>
+                          ×{total.count}
+                        </AppText>
+                        <AppText variant="label">{formatVolume(total.volume, lang, t)}</AppText>
+                      </View>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+                        <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.tonal }}>
+                          <View style={{ width: `${Math.max(2, (total.volume / topVolume) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: colors.chart }} />
+                        </View>
+                        {total.spent > 0 && (
+                          <AppText variant="caption" secondary>
+                            {money(total.spent)}
+                          </AppText>
+                        )}
+                      </View>
+                    </View>
+                  </View>
+                );
+              })}
+            </ChartCard>
+          </>
+        )}
+      </ScrollView>
+    </View>
+  );
+}

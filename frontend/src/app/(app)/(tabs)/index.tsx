@@ -1,0 +1,150 @@
+import { useRef, useState } from "react";
+import { FlatList, PixelRatio, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAuth } from "@/auth/AuthProvider";
+import { useDays, useDrinks } from "@/data/drinks";
+import { useCollection } from "@/data/hooks";
+import { useRates } from "@/data/rates";
+import { periodStats, soberUntil } from "@/data/stats";
+import { useI18n } from "@/i18n/I18nProvider";
+import { useTheme } from "@/theme/ThemeProvider";
+import { radius, spacing } from "@/theme/tokens";
+import { formatMonthName, toLocalDate, weekdayNames } from "@/utils/dates";
+import { formatMoney } from "@/utils/money";
+import { periodContaining } from "@/utils/periods";
+import { useToday } from "@/utils/useToday";
+import { formatVolume } from "@/utils/volume";
+import { AppText } from "@/components/AppText";
+import { Button } from "@/components/Button";
+import { IconButton } from "@/components/IconButton";
+import { LogoText } from "@/components/Logo";
+import { MONTH_ROWS, MonthPage, ROW_HEIGHT } from "@/components/MonthPage";
+import { useSheet } from "@/components/sheet/SheetProvider";
+import { StatTile } from "@/components/stats/StatTile";
+
+// Months the calendar can be swiped to: ten years back and one ahead.
+const MONTHS_BACK = 120;
+const PAGES = Array.from({ length: MONTHS_BACK + 13 }, (_, index) => index);
+
+// Android swipes by whole physical pixels: a page of another width drifts a little further with every month.
+const wholePixels = (size: number) => Math.floor(size * PixelRatio.get()) / PixelRatio.get();
+
+// Where the app opens: the current month, swiped sideways to the others.
+export default function CalendarScreen() {
+  const { colors } = useTheme();
+  const { t, lang } = useI18n();
+  const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+  const { openDay } = useSheet();
+  const today = useToday();
+  const days = useDays();
+  const { get: drinkOf } = useDrinks();
+  const entries = useCollection("entries");
+  const rates = useRates();
+
+  const list = useRef<FlatList<number>>(null);
+  const [width, setWidth] = useState(0);
+  const [page, setPage] = useState(MONTHS_BACK);
+
+  const firstDay = user?.settings.firstDayOfWeek ?? 1;
+  const currency = user?.baseCurrency ?? "USD";
+  const sober = soberUntil(today);
+  const baseYear = Number(today.slice(0, 4));
+  const baseMonth = Number(today.slice(5, 7)) - 1;
+  const shown = new Date(baseYear, baseMonth + page - MONTHS_BACK, 1, 12);
+  const shownDate = toLocalDate(shown);
+
+  const stats = periodStats(entries, periodContaining("month", shownDate, firstDay), today, currency, rates);
+
+  const goTo = (next: number) => {
+    if (next < 0 || next >= PAGES.length) return;
+    // Far jumps (back to today from years ago) aren't animated through every month between.
+    list.current?.scrollToIndex({ index: next, animated: Math.abs(next - page) <= 2 });
+    setPage(next);
+  };
+
+  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (!width) return;
+    const position = event.nativeEvent.contentOffset.x / width;
+    const nearest = Math.round(position);
+    // Only once it has nearly settled, so the title doesn't flicker mid-swipe or while an arrow's scroll runs.
+    if (Math.abs(position - nearest) < 0.08 && nearest !== page && nearest >= 0 && nearest < PAGES.length) setPage(nearest);
+  };
+
+  const renderMonth = ({ item }: { item: number }) => {
+    const first = new Date(baseYear, baseMonth + item - MONTHS_BACK, 1, 12);
+    return (
+      <MonthPage
+        year={first.getFullYear()}
+        month={first.getMonth()}
+        width={width}
+        firstDay={firstDay}
+        today={today}
+        soberUntil={sober}
+        days={days}
+        drinkOf={drinkOf}
+        onDay={openDay}
+      />
+    );
+  };
+
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.md, paddingBottom: spacing.lg, gap: spacing.md }}>
+      <View style={{ height: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <LogoText size={22} />
+        {page !== MONTHS_BACK && <Button title={t("dates.today")} variant="secondary" onPress={() => goTo(MONTHS_BACK)} style={{ minHeight: 40 }} />}
+      </View>
+
+      <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, paddingVertical: spacing.md, gap: spacing.sm }}>
+        <View style={{ flexDirection: "row", alignItems: "center", paddingLeft: spacing.lg, paddingRight: spacing.md, gap: spacing.sm }}>
+          <View style={{ flex: 1, flexDirection: "row", alignItems: "baseline", gap: spacing.sm }}>
+            <AppText variant="title" accessibilityRole="header" style={{ fontSize: 26 }}>
+              {formatMonthName(shown.getFullYear(), shown.getMonth(), lang)}
+            </AppText>
+            <AppText secondary>{shown.getFullYear()}</AppText>
+          </View>
+          <IconButton icon="chevron-left" label={t("dates.previousMonth")} plain onPress={() => goTo(page - 1)} />
+          <IconButton icon="chevron-right" label={t("dates.nextMonth")} plain onPress={() => goTo(page + 1)} />
+        </View>
+
+        <View style={{ flexDirection: "row", marginHorizontal: spacing.sm, paddingBottom: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.selected }}>
+          {weekdayNames(lang, firstDay).map((name) => (
+            <AppText key={name} variant="caption" secondary style={{ flex: 1, textAlign: "center", textTransform: "capitalize" }}>
+              {name}
+            </AppText>
+          ))}
+        </View>
+
+        <View style={{ marginHorizontal: spacing.sm, height: ROW_HEIGHT * MONTH_ROWS }} onLayout={(event) => setWidth(wholePixels(event.nativeEvent.layout.width))}>
+          {width > 0 && (
+            <FlatList
+              // Another width (rotation, a folded phone) needs every page measured again.
+              key={width}
+              ref={list}
+              data={PAGES}
+              keyExtractor={String}
+              renderItem={renderMonth}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              initialScrollIndex={page}
+              getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
+              initialNumToRender={1}
+              maxToRenderPerBatch={2}
+              windowSize={3}
+              onScroll={onScroll}
+              scrollEventThrottle={16}
+              style={{ width }}
+            />
+          )}
+        </View>
+      </View>
+
+      <View style={{ flexDirection: "row", gap: spacing.sm }}>
+        <StatTile label={t("stats.daysDrank")} value={`${stats.drankDays}`} detail={`/ ${stats.knownDays}`} />
+        <StatTile label={t("entry.volume")} value={formatVolume(stats.volume, lang, t)} />
+        <StatTile label={t("stats.spent")} value={formatMoney(Math.round(stats.spent / 100) * 100, currency, lang)} />
+      </View>
+    </ScrollView>
+  );
+}
