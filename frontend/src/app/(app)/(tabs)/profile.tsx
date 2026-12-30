@@ -10,7 +10,8 @@ import { AVATAR_ICON_SECTIONS } from "@/constants/appearance";
 import { lookOf, useDrinks } from "@/data/drinks";
 import { useCollection } from "@/data/hooks";
 import { setMeta, wipeLocal } from "@/data/store";
-import { exportData, exportToExcel, planImport, runImport } from "@/data/transfer";
+import { planAlcogram } from "@/data/alcogram";
+import { exportData, exportToExcel, planImport, runImport, type ImportPlan } from "@/data/transfer";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useLanguageOptions } from "@/i18n/languages";
 import { useTheme, type ThemeMode } from "@/theme/ThemeProvider";
@@ -139,16 +140,30 @@ export default function ProfileScreen() {
     if (text === null) return;
     const plan = planImport(text);
     if (!plan) return toast.show(t("data.importBadFile"), { kind: "error" });
+    await addFromFile(t("data.import"), plan);
+  };
+
+  const importAlcogram = async () => {
+    // Phones know a CSV file under different types.
+    const text = await pickFile(".csv,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel");
+    if (text === null) return;
+    const plan = planAlcogram(text, user.baseCurrency ?? "USD", currencies.map((option) => option.value));
+    if (!plan) return toast.show(t("data.alcogramBadFile"), { kind: "error" });
+    await addFromFile(t("data.alcogram"), plan, plan.skipped);
+  };
+
+  const addFromFile = async (title: string, plan: ImportPlan, skipped = 0) => {
+    const unread = skipped ? t("data.importSkipped", { count: skipped }) : "";
     const { entries, dayNotes } = plan;
-    if (!plan.drinks.length && !entries.length && !dayNotes.length) return toast.show(t("data.importNothing"));
+    if (!plan.drinks.length && !entries.length && !dayNotes.length) return toast.show(unread || t("data.importNothing"));
     const ok = await dialog.confirm({
-      title: t("data.import"),
-      message: t("data.importFound", { entries: entries.length, drinks: plan.drinks.length, notes: dayNotes.length }),
+      title,
+      message: [t("data.importFound", { entries: entries.length, drinks: plan.drinks.length, notes: dayNotes.filter((note) => note.text).length }), unread].filter(Boolean).join("\n\n"),
       confirmText: t("common.add"),
     });
     if (!ok) return;
     try {
-      await whileBlocking(t("data.import"), () => runImport(plan, user.id));
+      await whileBlocking(title, () => runImport(plan, user.id));
       toast.show(t("data.imported"));
     } catch (error) {
       showError(error);
@@ -265,6 +280,7 @@ export default function ProfileScreen() {
                   <>
                     <SettingsLink icon="tray-arrow-down" label={t("data.export")} hint={t("data.exportHint")} onPress={exportFile} />
                     <SettingsLink icon="tray-arrow-up" label={t("data.import")} hint={t("data.importHint")} onPress={importFile} />
+                    <SettingsLink icon="file-delimited-outline" label={t("data.alcogram")} hint={t("data.alcogramHint", { mix: t("drink.mix") })} onPress={importAlcogram} />
                     <SettingsLink icon="microsoft-excel" label={t("data.excel")} hint={t("data.excelHint")} onPress={exportExcel} />
             </>
           )}

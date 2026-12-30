@@ -16,11 +16,11 @@ export const saveFile = (name: string, content: string | Uint8Array, type: strin
 };
 
 // The text of a file the user chooses; null when they change their mind, "" for one that can't be ours.
-export const pickFile = () =>
+export const pickFile = (accept = ".json,application/json") =>
   new Promise<string | null>((resolve) => {
     const input = document.createElement("input");
     input.type = "file";
-    input.accept = ".json,application/json";
+    input.accept = accept;
     input.style.display = "none";
     // In the page while it's open: iPhone may drop one that isn't.
     document.body.append(input);
