@@ -49,6 +49,7 @@ export default function CalendarScreen() {
   const list = useRef<FlatList<number>>(null);
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const [page, setPage] = useState(MONTHS_BACK);
+  const [listKey, setListKey] = useState(0);
 
   const firstDay = user?.settings.firstDayOfWeek ?? 1;
   const currency = user?.baseCurrency ?? "USD";
@@ -62,9 +63,15 @@ export default function CalendarScreen() {
 
   const goTo = (next: number) => {
     if (next < 0 || next >= PAGES.length) return;
-    // Far jumps (back to today from years ago) aren't animated through every month between.
-    list.current?.scrollToIndex({ index: next, animated: Math.abs(next - page) <= 2 });
+    list.current?.scrollToIndex({ index: next, animated: true });
     setPage(next);
+  };
+
+  // A new list that starts at this month. Scrolling the old one there fails while a swipe is still settling: the swipe
+  // wins and leaves the calendar on some month on the way.
+  const goToToday = () => {
+    setPage(MONTHS_BACK);
+    setListKey((key) => key + 1);
   };
 
   useArrowKeys((step) => goTo(page + step));
@@ -99,7 +106,7 @@ export default function CalendarScreen() {
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ flexGrow: 1, maxHeight: MAX_SCREEN_HEIGHT, paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: spacing.md }}>
       <View style={{ height: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <LogoText size={22} />
-        {page !== MONTHS_BACK && <Button title={t("dates.today")} variant="secondary" onPress={() => goTo(MONTHS_BACK)} style={{ minHeight: 40 }} />}
+        {page !== MONTHS_BACK && <Button title={t("dates.today")} variant="secondary" onPress={goToToday} style={{ minHeight: 40 }} />}
       </View>
 
       {/* Takes the height the rest leaves, so the whole screen fits without scrolling. */}
@@ -130,7 +137,7 @@ export default function CalendarScreen() {
           {width > 0 && (
             <FlatList
               // Another width (rotation, a folded phone) needs every page measured again.
-              key={width}
+              key={`${width}-${listKey}`}
               ref={list}
               data={PAGES}
               keyExtractor={String}
