@@ -5,7 +5,8 @@ import { COLOR_PAGES, HEX_COLOR, QUICK_COLORS, QUICK_COLOR_COUNT } from "@/const
 import { useCollection } from "@/data/hooks";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
-import { spacing } from "@/theme/tokens";
+import { COLUMN_WIDTH, spacing } from "@/theme/tokens";
+import { useWide, WINDOW_WIDTH } from "@/utils/useWide";
 import { AppText } from "./AppText";
 import { Button } from "./Button";
 import { FullScreenModal } from "./FullScreenModal";
@@ -60,7 +61,9 @@ const useRecentColors = (value: string) => {
 export function ColorPicker({ label, value, onChange }: { label: string; value: string; onChange: (color: string) => void }) {
   const { colors } = useTheme();
   const { t } = useI18n();
-  const { width } = useWindowDimensions();
+  // As wide as the window the pages are in.
+  const wide = useWide();
+  const width = Math.min(useWindowDimensions().width, wide ? WINDOW_WIDTH : COLUMN_WIDTH);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
   const [hex, setHex] = useState(value);

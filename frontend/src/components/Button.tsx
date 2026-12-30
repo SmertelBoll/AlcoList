@@ -16,12 +16,10 @@ type Props = {
   disabled?: boolean;
   // Looks inactive but still reacts, so pressing it can show what's missing (spec 2.7).
   muted?: boolean;
-  // For a button that switches something on and off.
-  selected?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-export function Button({ title, onPress, variant = "primary", icon, loading, disabled, muted, selected, style }: Props) {
+export function Button({ title, onPress, variant = "primary", icon, loading, disabled, muted, style }: Props) {
   const { colors } = useTheme();
 
   // Only the outlined variant has a border; filled buttons are a single shape.
@@ -44,7 +42,6 @@ export function Button({ title, onPress, variant = "primary", icon, loading, dis
       disabled={disabled || loading}
       accessibilityRole="button"
       accessibilityState={{ disabled: Boolean(disabled), busy: Boolean(loading) }}
-      aria-pressed={selected}
       needsOffscreenAlphaCompositing={dimmed && !dimPrimary}
       style={(state) => [
         {
@@ -52,7 +49,7 @@ export function Button({ title, onPress, variant = "primary", icon, loading, dis
           borderRadius: radius.md,
           borderWidth: palette.border ? 1 : 0,
           borderColor: palette.border ?? undefined,
-          backgroundColor: isHot(state) && !dimmed ? palette.pressed : selected ? colors.tonal : bg,
+          backgroundColor: isHot(state) && !dimmed ? palette.pressed : bg,
           paddingHorizontal: spacing.lg,
           alignItems: "center",
           justifyContent: "center",

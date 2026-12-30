@@ -7,6 +7,7 @@ import type { Entry } from "@/data/types";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { fontSize, fonts, radius, spacing } from "@/theme/tokens";
+import { soberUntil } from "@/data/stats";
 import { formatDayTitle } from "@/utils/dates";
 import { useToday } from "@/utils/useToday";
 import { formatMoney } from "@/utils/money";
@@ -44,16 +45,17 @@ export function DayContent({ date, onAdd, onEdit, onSober }: { date: string; onA
   const { t, lang } = useI18n();
   const { user } = useAuth();
   const today = useToday();
-  const sober = useSoberDays().has(date);
+  const soberDays = useSoberDays();
   const drinks = useDrinks();
   const ranked = useRankedDrinks();
   const entries = useDays().get(date) ?? NO_ENTRIES;
 
-  // A second press takes the mark back.
-  const toggleSober = () => {
+  // Only while the calendar has just a number there: a day with an empty glass already counts as one without alcohol.
+  const unknown = entries.length === 0 && date <= today && date > soberUntil(today) && !soberDays.has(date);
+  const markSober = () => {
     if (!user) return;
-    saveDayNote(user.id, date, { sober: !sober }).catch(reportWriteError);
-    if (!sober) onSober?.();
+    saveDayNote(user.id, date, { sober: true }).catch(reportWriteError);
+    onSober?.();
   };
 
   return (
@@ -95,9 +97,7 @@ export function DayContent({ date, onAdd, onEdit, onSober }: { date: string; onA
         </View>
       )}
       <Button title={t("day.addDrink")} icon="plus" onPress={() => onAdd(ranked[0].id)} />
-      {entries.length === 0 && date <= today && (
-        <Button title={t("day.sober")} icon={sober ? "check" : undefined} variant="secondary" selected={sober} onPress={toggleSober} />
-      )}
+      {unknown && <Button title={t("day.sober")} variant="secondary" onPress={markSober} />}
       <DayNoteInput key={date} date={date} />
     </>
   );

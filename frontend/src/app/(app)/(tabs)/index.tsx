@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, PixelRatio, Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { PixelRatio, Pressable, ScrollView, View } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import Animated, { Keyframe } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -26,16 +26,17 @@ import { LogoText } from "@/components/Logo";
 import { MonthModal, monthIndex } from "@/components/MonthModal";
 import { MIN_MONTH_HEIGHT, MonthPage } from "@/components/MonthPage";
 import { useSheet } from "@/components/sheet/SheetProvider";
+import { Pager } from "@/components/Pager";
 import { StatTile } from "@/components/stats/StatTile";
 
 // Months the calendar can be swiped to: fifty years back and one ahead.
 const MONTHS_BACK = 600;
-const PAGES = Array.from({ length: MONTHS_BACK + 13 }, (_, index) => index);
+const PAGE_COUNT = MONTHS_BACK + 13;
 
 // On a tall window the calendar stops growing here.
 const MAX_SCREEN_HEIGHT = 860;
 
-// Android swipes by whole physical pixels: a page of another width drifts a little further with every month.
+// Whole physical pixels, so the pages stay sharp.
 const wholePixels = (size: number) => Math.floor(size * PixelRatio.get()) / PixelRatio.get();
 
 const TURN_MS = 300;
@@ -61,7 +62,6 @@ export default function CalendarScreen() {
   const entries = useCollection("entries");
   const rates = useRates();
 
-  const list = useRef<FlatList<number>>(null);
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const [page, setPage] = useState(MONTHS_BACK);
   // Jumps to a month ("Today", the window with months): how many there were, and the month left while that one slides away.
@@ -78,18 +78,16 @@ export default function CalendarScreen() {
 
   const stats = periodStats(entries, periodContaining("month", shownDate, firstDay), today, currency, rates, soberDays);
 
-  // On a computer there is no list to scroll.
-  const move = useCallback((by: -1 | 1) => setPage((current) => Math.min(PAGES.length - 1, Math.max(0, current + by))), []);
+  // The computer's calendar.
+  const move = useCallback((by: -1 | 1) => setPage((current) => Math.min(PAGE_COUNT - 1, Math.max(0, current + by))), []);
 
   const goTo = (next: number) => {
-    if (next < 0 || next >= PAGES.length) return;
-    list.current?.scrollToIndex({ index: next, animated: true });
+    if (next < 0 || next >= PAGE_COUNT) return;
     setPage(next);
   };
 
-  // One page is turned, however far the month is: a new list that starts at it slides in, and the month that was open
-  // slides out. Scrolling the old list there fails while a swipe is still settling: the swipe wins and leaves the calendar
-  // on some month on the way.
+  // One page is turned, however far the month is: new pages that start at it slide in, and the month that was open
+  // slides out.
   const jumpTo = (next: number) => {
     if (next === page) return;
     if (!wide) setTurn({ count: turn.count + 1, left: page, from: page < next ? 1 : -1 });
@@ -105,15 +103,7 @@ export default function CalendarScreen() {
   // The computer's calendar listens to them itself.
   useArrowKeys((step) => !wide && goTo(page + step));
 
-  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (!width) return;
-    const position = event.nativeEvent.contentOffset.x / width;
-    const nearest = Math.round(position);
-    // Only once it has nearly settled, so the title doesn't flicker mid-swipe or while an arrow's scroll runs.
-    if (Math.abs(position - nearest) < 0.08 && nearest !== page && nearest >= 0 && nearest < PAGES.length) setPage(nearest);
-  };
-
-  const renderMonth = ({ item }: { item: number }) => {
+  const renderMonth = (item: number) => {
     const first = new Date(baseYear, baseMonth + item - MONTHS_BACK, 1, 12);
     return (
       <MonthPage
@@ -143,7 +133,7 @@ export default function CalendarScreen() {
   // The page of month 0, counted as the window with months does.
   const pageZero = monthIndex(baseYear, baseMonth) - MONTHS_BACK;
   const monthWindow = choosing && (
-    <MonthModal value={pageZero + page} first={pageZero} last={pageZero + PAGES.length - 1} onClose={() => setChoosing(false)} onChange={(month) => jumpTo(month - pageZero)} />
+    <MonthModal value={pageZero + page} first={pageZero} last={pageZero + PAGE_COUNT - 1} onClose={() => setChoosing(false)} onChange={(month) => jumpTo(month - pageZero)} />
   );
 
   if (wide) {
@@ -215,29 +205,10 @@ export default function CalendarScreen() {
             <Animated.View key={turn.count} entering={turn.count ? turnFrom(turn.from * width) : undefined} style={{ position: "absolute", top: 0, left: 0, width, height }}>
               {turn.left !== null && (
                 <View pointerEvents="none" style={{ position: "absolute", top: 0, left: -turn.from * width, width, height }}>
-                  {renderMonth({ item: turn.left })}
+                  {renderMonth(turn.left)}
                 </View>
               )}
-              <FlatList
-                // Another width (rotation, a folded phone) needs every page measured again.
-                key={width}
-                ref={list}
-                data={PAGES}
-                keyExtractor={String}
-                renderItem={renderMonth}
-                horizontal
-                pagingEnabled
-                showsHorizontalScrollIndicator={false}
-                initialScrollIndex={page}
-                getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
-                initialNumToRender={1}
-                maxToRenderPerBatch={2}
-                windowSize={3}
-                onScroll={onScroll}
-                scrollEventThrottle={16}
-                // Outside the layout: its own height must not keep the calendar from shrinking.
-                style={{ position: "absolute", top: 0, left: 0, width, height }}
-              />
+              <Pager page={page} count={PAGE_COUNT} width={width} height={height} renderPage={renderMonth} onPage={setPage} />
             </Animated.View>
           )}
         </View>
