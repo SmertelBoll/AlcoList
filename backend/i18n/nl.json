@@ -398,7 +398,6 @@
   "dates.previousYear": "Vorig jaar",
   "dates.nextYear": "Volgend jaar",
   "periods.custom": "Datums kiezen",
-  "stats.highest": "Hoogste: {{value}}",
   "data.export": "Gegevens exporteren",
   "data.exportHint": "Items, notities en je eigen drankjes in één bestand",
   "data.exportNoPhotos": "Opgeslagen, maar sommige foto's konden niet aan het bestand worden toegevoegd",

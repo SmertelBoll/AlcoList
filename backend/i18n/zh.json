@@ -396,7 +396,6 @@
   "dates.previousYear": "上一年",
   "dates.nextYear": "下一年",
   "periods.custom": "选择日期",
-  "stats.highest": "最高：{{value}}",
   "data.export": "导出数据",
   "data.exportHint": "将记录、备注和自定义饮品保存为一个文件",
   "data.exportNoPhotos": "已保存，但部分图片未能加入文件",

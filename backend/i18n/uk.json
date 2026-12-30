@@ -402,7 +402,6 @@
   "dates.previousYear": "Попередній рік",
   "dates.nextYear": "Наступний рік",
   "periods.custom": "Вибрати дати",
-  "stats.highest": "Найбільше: {{value}}",
   "data.export": "Експортувати дані",
   "data.exportHint": "Записи, нотатки й ваші напої одним файлом",
   "data.exportNoPhotos": "Збережено, але деякі фото не вдалося додати у файл",

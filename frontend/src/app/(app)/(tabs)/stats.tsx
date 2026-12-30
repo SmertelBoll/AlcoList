@@ -145,6 +145,7 @@ export default function StatsScreen() {
             <ChartCard title={t("entry.volume")}>
               <Bars
                 key={`${range.kind}-${range.start}-${range.end}`}
+                format={(value, top) => formatVolume(value, lang, t, top)}
                 items={buckets.map((bucket, index) => ({ key: bucket.key, value: bucket.volume, text: formatVolume(bucket.volume, lang, t), ...bucketNames(bucket, index) }))}
               />
             </ChartCard>
@@ -153,7 +154,7 @@ export default function StatsScreen() {
               <ChartCard title={t("stats.weekdays")}>
                 <Bars
                   key={`${range.kind}-${range.start}-${range.end}`}
-                  max={100}
+                  format={(value) => `${value}%`}
                   items={weekdayShort.map((name, index) => {
                     const { drank, known } = stats.weekdays[(firstDay + index) % 7];
                     const share = known ? Math.round((drank / known) * 100) : 0;

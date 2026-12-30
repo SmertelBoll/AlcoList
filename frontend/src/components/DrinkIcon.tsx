@@ -51,8 +51,10 @@ const inside = (garnish: Garnish | undefined, surface: number): ReactNode => {
   }
 };
 
+const LETTER_R = "M20 34.4V22.6H24.2A3.6 3.6 0 0 1 24.2 29.8H20M24.1 29.8L28 34.4";
+
 // On top of everything: what sits on the rim, or is printed on the can.
-const onTop = (garnish: Garnish | undefined, stroke: string, level: Level): ReactNode => {
+const onTop = (garnish: Garnish | undefined, stroke: string, liquidId: string): ReactNode => {
   switch (garnish) {
     case "lemonStraw":
       return (
@@ -95,8 +97,15 @@ const onTop = (garnish: Garnish | undefined, stroke: string, level: Level): Reac
         </>
       );
     case "letterR":
-      // White on the drink; in the outline's colour when the can is nearly empty.
-      return <Path d="M20.3 35.6V24.8H24.2A3.3 3.3 0 0 1 24.2 31.4H20.3M24.1 31.4L27.7 35.6" fill="none" stroke={level === 1 ? stroke : "#FFFFFF"} strokeWidth={2.7} strokeLinecap="round" strokeLinejoin="round" />;
+      // In the middle of the can: white on the drink, in the outline's colour above it.
+      return (
+        <>
+          <Path d={LETTER_R} fill="none" stroke={stroke} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" />
+          <G clipPath={`url(#${liquidId})`}>
+            <Path d={LETTER_R} fill="none" stroke="#FFFFFF" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" />
+          </G>
+        </>
+      );
     case "beans":
       return <Path d="M24 2C28 7 30 10 28 14C27 17 21 17 20 14C18.5 11 22 8 24 2Z" fill="#5AA9F5" opacity={0.9} />;
     default:
@@ -112,6 +121,9 @@ function GlassDrawing({ glass, color, garnish, level, clipId, stroke }: { glass:
         <ClipPath id={clipId}>
           <Path d={glass.bowl} />
         </ClipPath>
+        <ClipPath id={`${clipId}l`}>
+          <Rect x={0} y={surface} width={WIDTH} height={glass.bottom - surface} />
+        </ClipPath>
       </Defs>
       <G clipPath={`url(#${clipId})`}>
         <Rect x={0} y={surface} width={WIDTH} height={glass.bottom - surface} fill={color} />
@@ -119,7 +131,7 @@ function GlassDrawing({ glass, color, garnish, level, clipId, stroke }: { glass:
       </G>
       {glass.details && <Path d={glass.details} fill="none" stroke={stroke} strokeWidth={1.2} opacity={0.6} strokeLinecap="round" />}
       <Path d={glass.stem ? `${glass.bowl}${glass.stem}` : glass.bowl} fill="none" stroke={stroke} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-      {onTop(garnish, stroke, level)}
+      {onTop(garnish, stroke, `${clipId}l`)}
     </>
   );
 }

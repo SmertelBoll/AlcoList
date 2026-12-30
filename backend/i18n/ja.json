@@ -396,7 +396,6 @@
   "dates.previousYear": "前の年",
   "dates.nextYear": "次の年",
   "periods.custom": "期間を選択",
-  "stats.highest": "最大: {{value}}",
   "data.export": "データを書き出す",
   "data.exportHint": "記録、メモ、自分の飲み物を1つのファイルに保存",
   "data.exportNoPhotos": "保存しましたが、一部の画像をファイルに追加できませんでした",

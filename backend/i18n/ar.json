@@ -406,7 +406,6 @@
   "dates.previousYear": "السنة السابقة",
   "dates.nextYear": "السنة التالية",
   "periods.custom": "اختيار التواريخ",
-  "stats.highest": "الأعلى: {{value}}",
   "data.export": "تصدير البيانات",
   "data.exportHint": "السجلات والملاحظات ومشروباتك في ملف واحد",
   "data.exportNoPhotos": "تم الحفظ، لكن تعذّرت إضافة بعض الصور إلى الملف",

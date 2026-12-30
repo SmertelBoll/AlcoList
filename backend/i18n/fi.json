@@ -398,7 +398,6 @@
   "dates.previousYear": "Edellinen vuosi",
   "dates.nextYear": "Seuraava vuosi",
   "periods.custom": "Valitse päivät",
-  "stats.highest": "Suurin: {{value}}",
   "data.export": "Vie tiedot",
   "data.exportHint": "Merkinnät, muistiinpanot ja omat juomat yhteen tiedostoon",
   "data.exportNoPhotos": "Tallennettu, mutta joitakin kuvia ei voitu lisätä tiedostoon",

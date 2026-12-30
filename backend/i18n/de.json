@@ -398,7 +398,6 @@
   "dates.previousYear": "Vorheriges Jahr",
   "dates.nextYear": "Nächstes Jahr",
   "periods.custom": "Zeitraum wählen",
-  "stats.highest": "Höchstwert: {{value}}",
   "data.export": "Daten exportieren",
   "data.exportHint": "Einträge, Notizen und eigene Getränke in einer Datei",
   "data.exportNoPhotos": "Gespeichert, aber einige Bilder konnten nicht in die Datei aufgenommen werden",

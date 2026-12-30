@@ -402,7 +402,6 @@
   "dates.previousYear": "Poprzedni rok",
   "dates.nextYear": "Następny rok",
   "periods.custom": "Wybierz daty",
-  "stats.highest": "Najwięcej: {{value}}",
   "data.export": "Eksportuj dane",
   "data.exportHint": "Wpisy, notatki i własne napoje w jednym pliku",
   "data.exportNoPhotos": "Zapisano, ale niektórych zdjęć nie udało się dodać do pliku",

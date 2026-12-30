@@ -400,7 +400,6 @@
   "dates.previousYear": "Ano anterior",
   "dates.nextYear": "Próximo ano",
   "periods.custom": "Escolher datas",
-  "stats.highest": "Máximo: {{value}}",
   "data.export": "Exportar dados",
   "data.exportHint": "Registros, notas e suas bebidas em um só arquivo",
   "data.exportNoPhotos": "Salvo, mas algumas imagens não puderam ser adicionadas ao arquivo",

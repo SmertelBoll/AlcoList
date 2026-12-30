@@ -398,7 +398,6 @@
   "dates.previousYear": "Previous year",
   "dates.nextYear": "Next year",
   "periods.custom": "Choose dates",
-  "stats.highest": "Highest: {{value}}",
   "data.export": "Export data",
   "data.exportHint": "Entries, notes and your own drinks in one file",
   "data.exportNoPhotos": "Saved, but some pictures couldn't be added to the file",

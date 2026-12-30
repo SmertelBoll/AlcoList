@@ -396,7 +396,6 @@
   "dates.previousYear": "이전 연도",
   "dates.nextYear": "다음 연도",
   "periods.custom": "날짜 선택",
-  "stats.highest": "최고: {{value}}",
   "data.export": "데이터 내보내기",
   "data.exportHint": "기록, 메모, 내 음료를 파일 하나로 저장",
   "data.exportNoPhotos": "저장했지만 일부 사진을 파일에 추가하지 못했습니다",

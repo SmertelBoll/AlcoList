@@ -398,7 +398,6 @@
   "dates.previousYear": "Föregående år",
   "dates.nextYear": "Nästa år",
   "periods.custom": "Välj datum",
-  "stats.highest": "Högst: {{value}}",
   "data.export": "Exportera data",
   "data.exportHint": "Poster, anteckningar och egna drycker i en fil",
   "data.exportNoPhotos": "Sparat, men vissa bilder kunde inte läggas till i filen",

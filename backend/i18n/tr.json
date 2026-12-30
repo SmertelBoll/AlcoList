@@ -398,7 +398,6 @@
   "dates.previousYear": "Önceki yıl",
   "dates.nextYear": "Sonraki yıl",
   "periods.custom": "Tarihleri seç",
-  "stats.highest": "En yüksek: {{value}}",
   "data.export": "Verileri dışa aktar",
   "data.exportHint": "Kayıtlar, notlar ve kendi içecekleriniz tek dosyada",
   "data.exportNoPhotos": "Kaydedildi, ancak bazı resimler dosyaya eklenemedi",

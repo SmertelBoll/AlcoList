@@ -402,7 +402,6 @@
   "dates.previousYear": "Předchozí rok",
   "dates.nextYear": "Další rok",
   "periods.custom": "Vybrat data",
-  "stats.highest": "Nejvíce: {{value}}",
   "data.export": "Exportovat data",
   "data.exportHint": "Záznamy, poznámky a vlastní nápoje v jednom souboru",
   "data.exportNoPhotos": "Uloženo, ale některé obrázky se do souboru nepodařilo přidat",

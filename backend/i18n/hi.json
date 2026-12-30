@@ -398,7 +398,6 @@
   "dates.previousYear": "पिछला साल",
   "dates.nextYear": "अगला साल",
   "periods.custom": "तारीखें चुनें",
-  "stats.highest": "सबसे ज़्यादा: {{value}}",
   "data.export": "डेटा निर्यात करें",
   "data.exportHint": "प्रविष्टियाँ, नोट और आपके अपने पेय एक फ़ाइल में",
   "data.exportNoPhotos": "सहेजा गया, पर कुछ तस्वीरें फ़ाइल में नहीं जुड़ सकीं",

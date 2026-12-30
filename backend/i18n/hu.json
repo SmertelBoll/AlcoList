@@ -398,7 +398,6 @@
   "dates.previousYear": "Előző év",
   "dates.nextYear": "Következő év",
   "periods.custom": "Dátumok kiválasztása",
-  "stats.highest": "Legtöbb: {{value}}",
   "data.export": "Adatok exportálása",
   "data.exportHint": "Bejegyzések, jegyzetek és saját italok egy fájlban",
   "data.exportNoPhotos": "Mentve, de néhány kép nem került be a fájlba",
