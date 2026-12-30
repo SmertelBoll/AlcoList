@@ -396,5 +396,19 @@
   "periods.week": "Тиждень",
   "periods.month": "Місяць",
   "periods.year": "Рік",
-  "drinks.name": "Назва"
+  "drinks.name": "Назва",
+  "common.apply": "Застосувати",
+  "dates.previousYear": "Попередній рік",
+  "dates.nextYear": "Наступний рік",
+  "periods.custom": "Вибрати дати",
+  "stats.highest": "Найбільше: {{value}}",
+  "data.export": "Експортувати дані",
+  "data.exportHint": "Записи, нотатки й ваші напої одним файлом",
+  "data.exportNoPhotos": "Збережено, але деякі фото не вдалося додати у файл",
+  "data.import": "Імпортувати дані",
+  "data.importHint": "Додає з файлу експорту те, чого тут немає",
+  "data.importFound": "Буде додано: записів – {{entries}}, власних напоїв – {{drinks}}, нотаток – {{notes}}. Те, що вже є, не зміниться",
+  "data.importNothing": "Усе з цього файлу тут уже є",
+  "data.importBadFile": "Це не файл AlcoList",
+  "data.imported": "Дані додано"
 }

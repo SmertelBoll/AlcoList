@@ -390,5 +390,19 @@
   "periods.week": "週",
   "periods.month": "月",
   "periods.year": "年",
-  "drinks.name": "名前"
+  "drinks.name": "名前",
+  "common.apply": "適用",
+  "dates.previousYear": "前の年",
+  "dates.nextYear": "次の年",
+  "periods.custom": "期間を選択",
+  "stats.highest": "最大: {{value}}",
+  "data.export": "データを書き出す",
+  "data.exportHint": "記録、メモ、自分の飲み物を1つのファイルに保存",
+  "data.exportNoPhotos": "保存しましたが、一部の画像をファイルに追加できませんでした",
+  "data.import": "データを読み込む",
+  "data.importHint": "書き出したファイルから、ここにないものを追加します",
+  "data.importFound": "追加される項目: 記録 – {{entries}}、自分の飲み物 – {{drinks}}、メモ – {{notes}}。既存のデータは変わりません",
+  "data.importNothing": "このファイルの内容はすべて登録済みです",
+  "data.importBadFile": "AlcoListのファイルではありません",
+  "data.imported": "データを追加しました"
 }

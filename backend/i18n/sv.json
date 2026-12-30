@@ -392,5 +392,19 @@
   "periods.week": "Vecka",
   "periods.month": "Månad",
   "periods.year": "År",
-  "drinks.name": "Namn"
+  "drinks.name": "Namn",
+  "common.apply": "Använd",
+  "dates.previousYear": "Föregående år",
+  "dates.nextYear": "Nästa år",
+  "periods.custom": "Välj datum",
+  "stats.highest": "Högst: {{value}}",
+  "data.export": "Exportera data",
+  "data.exportHint": "Poster, anteckningar och egna drycker i en fil",
+  "data.exportNoPhotos": "Sparat, men vissa bilder kunde inte läggas till i filen",
+  "data.import": "Importera data",
+  "data.importHint": "Lägger till det som saknas från en exporterad fil",
+  "data.importFound": "Läggs till: poster – {{entries}}, egna drycker – {{drinks}}, anteckningar – {{notes}}. Det du redan har ändras inte",
+  "data.importNothing": "Allt i filen finns redan här",
+  "data.importBadFile": "Det här är inte en AlcoList-fil",
+  "data.imported": "Data tillagda"
 }

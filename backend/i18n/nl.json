@@ -392,5 +392,19 @@
   "periods.week": "Week",
   "periods.month": "Maand",
   "periods.year": "Jaar",
-  "drinks.name": "Naam"
+  "drinks.name": "Naam",
+  "common.apply": "Toepassen",
+  "dates.previousYear": "Vorig jaar",
+  "dates.nextYear": "Volgend jaar",
+  "periods.custom": "Datums kiezen",
+  "stats.highest": "Hoogste: {{value}}",
+  "data.export": "Gegevens exporteren",
+  "data.exportHint": "Items, notities en je eigen drankjes in één bestand",
+  "data.exportNoPhotos": "Opgeslagen, maar sommige foto's konden niet aan het bestand worden toegevoegd",
+  "data.import": "Gegevens importeren",
+  "data.importHint": "Voegt toe wat ontbreekt uit een geëxporteerd bestand",
+  "data.importFound": "Wordt toegevoegd: items – {{entries}}, eigen drankjes – {{drinks}}, notities – {{notes}}. Wat je al hebt, blijft ongewijzigd",
+  "data.importNothing": "Alles in dit bestand staat hier al",
+  "data.importBadFile": "Dit is geen AlcoList-bestand",
+  "data.imported": "Gegevens toegevoegd"
 }

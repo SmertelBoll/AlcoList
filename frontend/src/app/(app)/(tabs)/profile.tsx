@@ -11,12 +11,14 @@ import { AVATAR_ICON_SECTIONS } from "@/constants/appearance";
 import { lookOf } from "@/data/drinks";
 import { useCollection } from "@/data/hooks";
 import { setMeta, wipeLocal } from "@/data/store";
+import { exportData, planImport, runImport } from "@/data/transfer";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useLanguageOptions } from "@/i18n/languages";
 import { useTheme, type ThemeMode } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { useCurrencyOptions, usePinnedCurrencies } from "@/utils/currency";
-import { weekdayNames } from "@/utils/dates";
+import { capitalize, todayLocal, weekdayNames } from "@/utils/dates";
+import { canUseFiles, pickFile, saveFile } from "@/utils/files";
 import { KEYBOARD_GAP } from "@/utils/keyboard";
 import { useDialog } from "@/components/AppDialog";
 import { AppText } from "@/components/AppText";
@@ -25,7 +27,6 @@ import { whileBlocking } from "@/components/BlockingOverlay";
 import { Button } from "@/components/Button";
 import { ColorPicker } from "@/components/ColorPicker";
 import { DrinkIcon } from "@/components/DrinkIcon";
-import { IconButton } from "@/components/IconButton";
 import { IconPicker } from "@/components/IconPicker";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { SegmentedSwitch } from "@/components/SegmentedSwitch";
@@ -33,12 +34,13 @@ import { SelectField } from "@/components/SelectField";
 import { SyncIndicator } from "@/components/SyncIndicator";
 import { TextField } from "@/components/TextField";
 import { useToast } from "@/components/Toast";
+import { ChoiceField } from "@/components/settings/ChoiceField";
 import { SettingsCard, SettingsLink } from "@/components/settings/SettingsCard";
 import { useSheet } from "@/components/sheet/SheetProvider";
 
 const THEMES: ThemeMode[] = ["system", "light", "dark"];
-// Monday, Saturday, Sunday: the days weeks start on around the world.
-const FIRST_DAYS = [1, 6, 0];
+// Monday first, as in the calendar.
+const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0];
 const DELETE_COUNTDOWN_S = 10;
 
 export default function ProfileScreen() {
@@ -56,8 +58,11 @@ export default function ProfileScreen() {
   const [draft, setDraft] = useState<{ name: string; icon: string; color: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  // Names of the days from Sunday on.
-  const weekdays = useMemo(() => weekdayNames(lang, 0), [lang]);
+  const weekdays = useMemo(() => {
+    // From Sunday on.
+    const names = weekdayNames(lang, 0, "long");
+    return WEEKDAYS.map((day) => ({ value: String(day), label: capitalize(names[day]) }));
+  }, [lang]);
 
   if (!user) return null;
 
@@ -106,6 +111,37 @@ export default function ProfileScreen() {
     }
   };
 
+  const exportFile = async () => {
+    try {
+      const { text, missingPhotos } = await whileBlocking(t("data.export"), exportData);
+      saveFile(`alcolist-${todayLocal()}.json`, text);
+      if (missingPhotos) toast.show(t("data.exportNoPhotos"));
+    } catch (error) {
+      showError(error);
+    }
+  };
+
+  const importFile = async () => {
+    const text = await pickFile();
+    if (text === null) return;
+    const plan = planImport(text);
+    if (!plan) return toast.show(t("data.importBadFile"), { kind: "error" });
+    const { drinks, entries, dayNotes } = plan;
+    if (!drinks.length && !entries.length && !dayNotes.length) return toast.show(t("data.importNothing"));
+    const ok = await dialog.confirm({
+      title: t("data.import"),
+      message: t("data.importFound", { entries: entries.length, drinks: drinks.length, notes: dayNotes.length }),
+      confirmText: t("common.add"),
+    });
+    if (!ok) return;
+    try {
+      await whileBlocking(t("data.import"), () => runImport(plan, user.id));
+      toast.show(t("data.imported"));
+    } catch (error) {
+      showError(error);
+    }
+  };
+
   const removeAccount = async () => {
     if (!(await confirmTwice("profile", t("profile.deleteAccount")))) return;
     setDeleting(true);
@@ -122,38 +158,39 @@ export default function ProfileScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScreenHeader title={t("nav.profile")} left="none" />
       <KeyboardAwareScrollView bottomOffset={KEYBOARD_GAP} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing.md, gap: spacing.lg }}>
-        <View style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, gap: spacing.md }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
-            <Avatar icon={draft?.icon ?? user.avatar.icon} color={draft?.color ?? user.avatar.color} size={64} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <AppText variant="title" numberOfLines={1}>
-                {draft?.name.trim() || user.name}
-              </AppText>
-              <AppText variant="caption" secondary numberOfLines={1}>
-                {user.email}
-              </AppText>
-            </View>
-            <IconButton
-              icon={draft ? "close" : "pencil"}
-              label={t(draft ? "common.cancel" : "common.edit")}
-              onPress={() => setDraft(draft ? null : { name: user.name, icon: user.avatar.icon, color: user.avatar.color })}
+        <View style={{ alignItems: "center", gap: spacing.sm, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg }}>
+          <Avatar icon={draft?.icon ?? user.avatar.icon} color={draft?.color ?? user.avatar.color} size={88} />
+          <AppText variant="title" style={{ textAlign: "center" }}>
+            {draft?.name.trim() || user.name}
+          </AppText>
+          <AppText secondary style={{ textAlign: "center" }}>
+            {user.email}
+          </AppText>
+          {!draft && (
+            <Button
+              title={t("common.edit")}
+              icon="pencil-outline"
+              variant="text"
+              onPress={() => setDraft({ name: user.name, icon: user.avatar.icon, color: user.avatar.color })}
             />
-          </View>
-          {draft && (
-            <>
-              <TextField
-                label={t("profile.name")}
-                value={draft.name}
-                onChangeText={(name) => setDraft({ ...draft, name })}
-                maxLength={50}
-                error={draft.name.trim() ? undefined : t("common.required")}
-              />
-              <IconPicker label={t("profile.icon")} sections={AVATAR_ICON_SECTIONS} value={draft.icon} color={draft.color} onChange={(icon) => setDraft({ ...draft, icon })} />
-              <ColorPicker label={t("profile.color")} value={draft.color} onChange={(color) => setDraft({ ...draft, color })} />
-              <Button title={t("common.save")} icon="check" onPress={saveProfile} disabled={!draft.name.trim()} />
-            </>
           )}
         </View>
+
+        {draft && (
+          <View style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, gap: spacing.md }}>
+            <TextField
+              label={t("profile.name")}
+              value={draft.name}
+              onChangeText={(name) => setDraft({ ...draft, name })}
+              maxLength={50}
+              error={draft.name.trim() ? undefined : t("common.required")}
+            />
+            <IconPicker label={t("profile.icon")} sections={AVATAR_ICON_SECTIONS} value={draft.icon} color={draft.color} onChange={(icon) => setDraft({ ...draft, icon })} />
+            <ColorPicker label={t("profile.color")} value={draft.color} onChange={(color) => setDraft({ ...draft, color })} />
+            <Button title={t("common.save")} icon="check" onPress={saveProfile} disabled={!draft.name.trim()} />
+            <Button title={t("common.cancel")} variant="text" onPress={() => setDraft(null)} />
+          </View>
+        )}
 
         <SettingsCard title={t("drinks.mine")}>
           <View style={{ flexDirection: "row", flexWrap: "wrap", rowGap: spacing.sm }}>
@@ -194,27 +231,32 @@ export default function ProfileScreen() {
             <AppText variant="label">{t("settings.theme")}</AppText>
             <SegmentedSwitch options={THEMES.map((value) => ({ value, label: t(`settings.theme.${value}`) }))} value={user.theme} onChange={(theme) => save({ theme })} />
           </View>
-          <View style={{ gap: spacing.xs }}>
-            <AppText variant="label">{t("settings.firstDay")}</AppText>
-            <SegmentedSwitch
-              options={FIRST_DAYS.map((day) => ({ value: String(day), label: weekdays[day] }))}
-              value={String(user.settings.firstDayOfWeek)}
-              onChange={(day) => save({ settings: { firstDayOfWeek: Number(day) } })}
-            />
-          </View>
+          <ChoiceField
+            label={t("settings.firstDay")}
+            value={String(user.settings.firstDayOfWeek)}
+            options={weekdays}
+            onChange={(day) => save({ settings: { firstDayOfWeek: Number(day) } })}
+          />
+        </SettingsCard>
+
+        <SettingsCard title={t("settings.data")} flush>
+          <SyncIndicator />
+          {canUseFiles && (
+            <>
+              <SettingsLink icon="tray-arrow-down" label={t("data.export")} hint={t("data.exportHint")} onPress={exportFile} />
+              <SettingsLink icon="tray-arrow-up" label={t("data.import")} hint={t("data.importHint")} onPress={importFile} />
+            </>
+          )}
+          <SettingsLink icon="delete-sweep-outline" label={t("data.delete")} hint={t("data.deleteHint")} onPress={removeData} danger />
         </SettingsCard>
 
         <SettingsCard title={t("settings.security")} flush>
           <SettingsLink icon="lock-reset" label={t(user.hasPassword ? "password.title" : "password.setTitle")} hint={t("password.linkHint")} onPress={() => router.push("/password")} />
           <SettingsLink icon="cellphone-link" label={t("sessions.title")} hint={t("sessions.hint")} onPress={() => router.push("/sessions")} />
-          <SettingsLink icon="logout" label={t("profile.logout")} onPress={logout} />
         </SettingsCard>
 
-        <SettingsCard title={t("settings.data")} flush>
-          <SyncIndicator />
-          <SettingsLink icon="delete-sweep-outline" label={t("data.delete")} hint={t("data.deleteHint")} onPress={removeData} danger />
-          <SettingsLink icon="account-remove-outline" label={t("profile.deleteAccount")} onPress={removeAccount} disabled={deleting} danger />
-        </SettingsCard>
+        <Button title={t("profile.logout")} icon="logout" variant="secondary" onPress={logout} />
+        <Button title={t("profile.deleteAccount")} icon="delete-outline" variant="danger" onPress={removeAccount} loading={deleting} />
 
         <AppText variant="caption" secondary style={{ textAlign: "center" }}>
           AlcoList {Application.nativeApplicationVersion ?? ""}

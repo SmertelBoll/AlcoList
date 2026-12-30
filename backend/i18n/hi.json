@@ -392,5 +392,19 @@
   "periods.week": "सप्ताह",
   "periods.month": "महीना",
   "periods.year": "वर्ष",
-  "drinks.name": "नाम"
+  "drinks.name": "नाम",
+  "common.apply": "लागू करें",
+  "dates.previousYear": "पिछला साल",
+  "dates.nextYear": "अगला साल",
+  "periods.custom": "तारीखें चुनें",
+  "stats.highest": "सबसे ज़्यादा: {{value}}",
+  "data.export": "डेटा निर्यात करें",
+  "data.exportHint": "प्रविष्टियाँ, नोट और आपके अपने पेय एक फ़ाइल में",
+  "data.exportNoPhotos": "सहेजा गया, पर कुछ तस्वीरें फ़ाइल में नहीं जुड़ सकीं",
+  "data.import": "डेटा आयात करें",
+  "data.importHint": "निर्यात की गई फ़ाइल से वह जोड़ता है जो यहाँ नहीं है",
+  "data.importFound": "जोड़ा जाएगा: प्रविष्टियाँ – {{entries}}, अपने पेय – {{drinks}}, नोट – {{notes}}। जो पहले से है वह नहीं बदलेगा",
+  "data.importNothing": "इस फ़ाइल का सब कुछ यहाँ पहले से है",
+  "data.importBadFile": "यह AlcoList की फ़ाइल नहीं है",
+  "data.imported": "डेटा जोड़ा गया"
 }

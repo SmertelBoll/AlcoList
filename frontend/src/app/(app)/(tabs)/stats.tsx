@@ -14,6 +14,7 @@ import { currentPeriod, formatPeriod, isLatestPeriod, shiftPeriod, type PeriodRa
 import { useToday } from "@/utils/useToday";
 import { formatVolume } from "@/utils/volume";
 import { AppText } from "@/components/AppText";
+import { RangeModal } from "@/components/CalendarModal";
 import { DrinkIcon, EmptyGlass } from "@/components/DrinkIcon";
 import { IconButton } from "@/components/IconButton";
 import { ScreenHeader } from "@/components/ScreenHeader";
@@ -22,7 +23,7 @@ import { Bars, ChartCard } from "@/components/stats/Bars";
 import { ShareRing } from "@/components/stats/ShareRing";
 import { StatTile } from "@/components/stats/StatTile";
 
-type Span = "week" | "month" | "year" | "all";
+type Span = "week" | "month" | "year" | "all" | "custom";
 const SPANS: Span[] = ["week", "month", "year", "all"];
 
 export default function StatsScreen() {
@@ -37,11 +38,13 @@ export default function StatsScreen() {
   const currency = user?.baseCurrency ?? "USD";
 
   const [span, setSpan] = useState<Span>("month");
-  // null: the period that includes today.
+  const [choosing, setChoosing] = useState(false);
+  // The chosen dates, or a period moved to with the arrows. null: the period that includes today.
   const [moved, setMoved] = useState<PeriodRange | null>(null);
 
   const range = useMemo<PeriodRange>(() => {
-    if (span !== "all") return moved ?? currentPeriod(span, firstDay);
+    if (moved) return moved;
+    if (span !== "all" && span !== "custom") return currentPeriod(span, firstDay);
     const first = entries.reduce((earliest, entry) => (entry.date < earliest ? entry.date : earliest), today);
     return { kind: "custom", start: first, end: today };
   }, [span, moved, firstDay, entries, today]);
@@ -63,6 +66,8 @@ export default function StatsScreen() {
     }
     const title = formatShortDay(bucket.start, lang);
     if (range.kind === "week") return { axis: weekdayShort[index], title };
+    // Any dates: the days' own numbers, about eight of them.
+    if (range.kind === "custom") return { axis: index % Math.ceil(buckets.length / 8) === 0 ? String(date.getDate()) : "", title };
     return { axis: index === 0 || (index + 1) % 5 === 0 ? String(index + 1) : "", title };
   };
 
@@ -72,15 +77,20 @@ export default function StatsScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScreenHeader title={t("nav.stats")} left="none">
         <View style={{ paddingHorizontal: spacing.md, gap: spacing.xs }}>
-          <SegmentedSwitch
-            compact
-            options={SPANS.map((value) => ({ value, label: t(value === "all" ? "stats.all" : `periods.${value}`) }))}
-            value={span}
-            onChange={(next) => {
-              setSpan(next);
-              setMoved(null);
-            }}
-          />
+          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+            <View style={{ flex: 1 }}>
+              <SegmentedSwitch
+                compact
+                options={SPANS.map((value) => ({ value, label: t(value === "all" ? "stats.all" : `periods.${value}`) }))}
+                value={span}
+                onChange={(next) => {
+                  setSpan(next);
+                  setMoved(null);
+                }}
+              />
+            </View>
+            <IconButton icon="calendar-range" label={t("periods.custom")} active={span === "custom"} onPress={() => setChoosing(true)} />
+          </View>
           <View style={{ height: 40, flexDirection: "row", alignItems: "center" }}>
             {span !== "all" && <IconButton icon="chevron-left" label={t("periods.previous")} plain onPress={() => setMoved(shiftPeriod(range, -1, firstDay))} />}
             <AppText variant="label" style={{ flex: 1, textAlign: "center" }}>
@@ -143,7 +153,7 @@ export default function StatsScreen() {
           <>
             <ChartCard title={t("entry.volume")}>
               <Bars
-                key={`${range.kind}-${range.start}`}
+                key={`${range.kind}-${range.start}-${range.end}`}
                 items={buckets.map((bucket, index) => ({ key: bucket.key, value: bucket.volume, text: formatVolume(bucket.volume, lang, t), ...bucketNames(bucket, index) }))}
               />
             </ChartCard>
@@ -151,7 +161,7 @@ export default function StatsScreen() {
             {span !== "week" && (
               <ChartCard title={t("stats.weekdays")}>
                 <Bars
-                  key={`${range.kind}-${range.start}`}
+                  key={`${range.kind}-${range.start}-${range.end}`}
                   max={100}
                   items={weekdayShort.map((name, index) => {
                     const { drank, known } = stats.weekdays[(firstDay + index) % 7];
@@ -196,6 +206,17 @@ export default function StatsScreen() {
           </>
         )}
       </ScrollView>
+
+      {choosing && (
+        <RangeModal
+          value={range}
+          onClose={() => setChoosing(false)}
+          onChange={(start, end) => {
+            setSpan("custom");
+            setMoved({ kind: "custom", start, end });
+          }}
+        />
+      )}
     </View>
   );
 }

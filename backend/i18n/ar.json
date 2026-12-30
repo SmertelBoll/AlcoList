@@ -400,5 +400,19 @@
   "periods.week": "أسبوع",
   "periods.month": "شهر",
   "periods.year": "سنة",
-  "drinks.name": "الاسم"
+  "drinks.name": "الاسم",
+  "common.apply": "تطبيق",
+  "dates.previousYear": "السنة السابقة",
+  "dates.nextYear": "السنة التالية",
+  "periods.custom": "اختيار التواريخ",
+  "stats.highest": "الأعلى: {{value}}",
+  "data.export": "تصدير البيانات",
+  "data.exportHint": "السجلات والملاحظات ومشروباتك في ملف واحد",
+  "data.exportNoPhotos": "تم الحفظ، لكن تعذّرت إضافة بعض الصور إلى الملف",
+  "data.import": "استيراد البيانات",
+  "data.importHint": "يضيف ما ينقص من ملف تم تصديره",
+  "data.importFound": "ستتم الإضافة: السجلات – {{entries}}، مشروباتك – {{drinks}}، الملاحظات – {{notes}}. ما لديك بالفعل يبقى كما هو",
+  "data.importNothing": "كل ما في هذا الملف موجود هنا بالفعل",
+  "data.importBadFile": "هذا ليس ملف AlcoList",
+  "data.imported": "تمت إضافة البيانات"
 }

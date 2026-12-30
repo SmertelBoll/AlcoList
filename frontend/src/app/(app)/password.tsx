@@ -13,6 +13,7 @@ import { KEYBOARD_GAP } from "@/utils/keyboard";
 import { useBottomSpace } from "@/utils/useBottomSpace";
 import { AppText } from "@/components/AppText";
 import { BottomActionButton } from "@/components/BottomActionButton";
+import { Form } from "@/components/Form";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { TextField, type TextInputHandle } from "@/components/TextField";
 import { useToast } from "@/components/Toast";
@@ -77,6 +78,7 @@ function PasswordScreen() {
         contentContainerStyle={{ padding: spacing.md, gap: spacing.md, paddingBottom: bottomSpace }}
       >
         <AppText secondary>{t(hasPassword ? "password.hint" : "password.setHint")}</AppText>
+        <Form gap={spacing.md} username={user?.email}>
         {hasPassword && (
           <TextField
             label={t("password.current")}
@@ -126,6 +128,7 @@ function PasswordScreen() {
           returnKeyType="go"
           onSubmitEditing={save}
         />
+        </Form>
       </KeyboardAwareScrollView>
       <BottomActionButton title={t("common.save")} onPress={save} loading={saving} />
     </View>

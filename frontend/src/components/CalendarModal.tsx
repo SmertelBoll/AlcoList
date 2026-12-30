@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Modal, Pressable, View } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useAuth } from "@/auth/AuthProvider";
@@ -7,10 +7,88 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { DIALOG_WIDTH, radius, spacing } from "@/theme/tokens";
 import { useBackLayer } from "@/utils/backLayer";
 import { capitalize, formatMonthTitle, monthGrid, parseLocalDate, todayLocal, weekdayNames } from "@/utils/dates";
+import { formatPeriod } from "@/utils/periods";
 import { AppText } from "./AppText";
+import { Button } from "./Button";
 
-// A small window over the form that picks the day of an entry. Days after today can't be chosen: nothing has been drunk on them yet.
+// A day that is chosen (or the ends of a range), and a day between the ends.
+type Mark = "chosen" | "between" | null;
+
+// Picks the day of an entry, in a small window over the form.
 export function CalendarModal({ value, onClose, onChange }: { value: string; onClose: () => void; onChange: (date: string) => void }) {
+  return (
+    <CalendarWindow
+      initial={value}
+      markOf={(date) => (date === value ? "chosen" : null)}
+      onClose={onClose}
+      onDay={(date) => {
+        onChange(date);
+        onClose();
+      }}
+    />
+  );
+}
+
+// Picks the first and the last day, in either order. The next tap after both starts over; one day alone will do too.
+export function RangeModal({
+  value,
+  onClose,
+  onChange,
+}: {
+  value: { start: string; end: string };
+  onClose: () => void;
+  onChange: (start: string, end: string) => void;
+}) {
+  const { t, lang } = useI18n();
+  const today = todayLocal();
+  const [picked, setPicked] = useState<{ start: string; end: string | null }>({ start: value.start, end: value.end < today ? value.end : today });
+  const { start } = picked;
+  const end = picked.end ?? start;
+
+  const pick = (date: string) => {
+    if (picked.end) setPicked({ start: date, end: null });
+    else setPicked(date < start ? { start: date, end: start } : { start, end: date });
+  };
+
+  return (
+    <CalendarWindow
+      initial={end}
+      withYears
+      markOf={(date) => (date === start || date === end ? "chosen" : date > start && date < end ? "between" : null)}
+      onClose={onClose}
+      onDay={pick}
+    >
+      <AppText variant="label" style={{ textAlign: "center" }}>
+        {formatPeriod({ kind: "custom", start, end }, lang)}
+      </AppText>
+      <Button
+        title={t("common.apply")}
+        onPress={() => {
+          onChange(start, end);
+          onClose();
+        }}
+      />
+    </CalendarWindow>
+  );
+}
+
+// One month at a time. Days after today can't be chosen: nothing has been drunk on them yet.
+function CalendarWindow({
+  initial: initialDate,
+  markOf,
+  withYears,
+  onClose,
+  onDay,
+  children,
+}: {
+  initial: string;
+  markOf: (date: string) => Mark;
+  // Arrows that jump a whole year, for ranges far back.
+  withYears?: boolean;
+  onClose: () => void;
+  onDay: (date: string) => void;
+  children?: ReactNode;
+}) {
   const { colors } = useTheme();
   const { t, lang } = useI18n();
   const { user } = useAuth();
@@ -18,17 +96,33 @@ export function CalendarModal({ value, onClose, onChange }: { value: string; onC
   const today = todayLocal();
   useBackLayer(onClose);
 
-  const initial = parseLocalDate(value);
+  const initial = parseLocalDate(initialDate);
   const [shown, setShown] = useState({ year: initial.getFullYear(), month: initial.getMonth() });
-  const shift = (delta: number) =>
-    setShown(({ year, month }) => {
-      const next = new Date(year, month + delta, 1, 12);
-      return { year: next.getFullYear(), month: next.getMonth() };
-    });
-
   const cells = monthGrid(shown.year, shown.month, firstDay);
   const now = parseLocalDate(today);
-  const isLast = shown.year * 12 + shown.month >= now.getFullYear() * 12 + now.getMonth();
+  const lastMonth = now.getFullYear() * 12 + now.getMonth();
+  const isLast = shown.year * 12 + shown.month >= lastMonth;
+  const shift = (delta: number) =>
+    setShown(({ year, month }) => {
+      const next = Math.min(year * 12 + month + delta, lastMonth);
+      return { year: Math.floor(next / 12), month: next % 12 };
+    });
+
+  const arrow = (icon: "chevron-left" | "chevron-right" | "chevron-double-left" | "chevron-double-right", label: string, delta: number) => {
+    const disabled = delta > 0 && isLast;
+    return (
+      <Pressable
+        onPress={() => shift(delta)}
+        disabled={disabled}
+        hitSlop={withYears ? 0 : 8}
+        accessibilityRole="button"
+        accessibilityLabel={t(label)}
+        style={{ paddingVertical: spacing.sm, paddingHorizontal: withYears ? spacing.xs : spacing.sm, opacity: disabled ? 0.3 : 1 }}
+      >
+        <MaterialCommunityIcons name={icon} size={28} color={colors.text} />
+      </Pressable>
+    );
+  };
 
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
@@ -52,22 +146,13 @@ export function CalendarModal({ value, onClose, onChange }: { value: string; onC
           }}
         >
           <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Pressable onPress={() => shift(-1)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t("dates.previousMonth")} style={{ padding: spacing.sm }}>
-              <MaterialCommunityIcons name="chevron-left" size={28} color={colors.text} />
-            </Pressable>
+            {withYears && arrow("chevron-double-left", "dates.previousYear", -12)}
+            {arrow("chevron-left", "dates.previousMonth", -1)}
             <AppText variant="heading" style={{ flex: 1, textAlign: "center" }}>
               {capitalize(formatMonthTitle(shown.year, shown.month, lang))}
             </AppText>
-            <Pressable
-              onPress={() => shift(1)}
-              disabled={isLast}
-              hitSlop={8}
-              accessibilityRole="button"
-              accessibilityLabel={t("dates.nextMonth")}
-              style={{ padding: spacing.sm, opacity: isLast ? 0.3 : 1 }}
-            >
-              <MaterialCommunityIcons name="chevron-right" size={28} color={colors.text} />
-            </Pressable>
+            {arrow("chevron-right", "dates.nextMonth", 1)}
+            {withYears && arrow("chevron-double-right", "dates.nextYear", 12)}
           </View>
 
           <View style={{ flexDirection: "row" }}>
@@ -82,15 +167,13 @@ export function CalendarModal({ value, onClose, onChange }: { value: string; onC
           <View style={{ flexDirection: "row", flexWrap: "wrap", alignContent: "flex-start", aspectRatio: 7 / 6 }}>
             {cells.map((date, index) => {
               if (!date) return <View key={`blank-${index}`} style={{ width: `${100 / 7}%`, aspectRatio: 1 }} />;
-              const selected = date === value;
+              const mark = markOf(date);
+              const selected = mark === "chosen";
               const future = date > today;
               return (
                 <Pressable
                   key={date}
-                  onPress={() => {
-                    onChange(date);
-                    onClose();
-                  }}
+                  onPress={() => onDay(date)}
                   disabled={future}
                   accessibilityRole="button"
                   accessibilityState={{ selected, disabled: future }}
@@ -102,7 +185,7 @@ export function CalendarModal({ value, onClose, onChange }: { value: string; onC
                       alignItems: "center",
                       justifyContent: "center",
                       borderRadius: radius.md,
-                      backgroundColor: selected ? colors.accent : "transparent",
+                      backgroundColor: selected ? colors.accent : mark ? colors.selected : "transparent",
                       borderWidth: date === today && !selected ? 1.5 : 0,
                       borderColor: colors.text,
                     }}
@@ -113,6 +196,7 @@ export function CalendarModal({ value, onClose, onChange }: { value: string; onC
               );
             })}
           </View>
+          {children}
         </Pressable>
       </Pressable>
     </Modal>

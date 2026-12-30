@@ -7,6 +7,13 @@ export const paintPage = (background: string, text: string) => {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", background);
 };
 
+// What the browser continues around the page (Chrome under the phone's buttons): the colour of the bar at the bottom,
+// while a screen has one. An installed site can't choose it on Android: there it is the manifest's theme_color, one for
+// both themes, so the manifest has none and Android takes white or black by the phone's own theme.
+export const paintEdge = (color: string | null) => {
+  document.documentElement.style.backgroundColor = color ?? "";
+};
+
 // iPhone lays its keyboard over the page without telling the layout: the app is shortened to what is left visible.
 // (Android does it by itself: interactive-widget in public/index.html.)
 const KEYBOARD_AT_LEAST = 120;

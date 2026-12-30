@@ -392,5 +392,19 @@
   "periods.week": "Viikko",
   "periods.month": "Kuukausi",
   "periods.year": "Vuosi",
-  "drinks.name": "Nimi"
+  "drinks.name": "Nimi",
+  "common.apply": "Käytä",
+  "dates.previousYear": "Edellinen vuosi",
+  "dates.nextYear": "Seuraava vuosi",
+  "periods.custom": "Valitse päivät",
+  "stats.highest": "Suurin: {{value}}",
+  "data.export": "Vie tiedot",
+  "data.exportHint": "Merkinnät, muistiinpanot ja omat juomat yhteen tiedostoon",
+  "data.exportNoPhotos": "Tallennettu, mutta joitakin kuvia ei voitu lisätä tiedostoon",
+  "data.import": "Tuo tiedot",
+  "data.importHint": "Lisää viedystä tiedostosta sen, mikä puuttuu",
+  "data.importFound": "Lisätään: merkintöjä – {{entries}}, omia juomia – {{drinks}}, muistiinpanoja – {{notes}}. Nykyiset tiedot säilyvät ennallaan",
+  "data.importNothing": "Kaikki tämän tiedoston tiedot ovat jo täällä",
+  "data.importBadFile": "Tämä ei ole AlcoList-tiedosto",
+  "data.imported": "Tiedot lisätty"
 }

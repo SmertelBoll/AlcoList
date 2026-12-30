@@ -14,6 +14,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
+import { Form } from "@/components/Form";
 import { LogoText } from "@/components/Logo";
 import { TextField, type TextInputHandle } from "@/components/TextField";
 
@@ -138,6 +139,8 @@ export default function LoginScreen() {
             </View>
           )}
 
+          {/* Signing in and signing up are two forms: the browser decides once per form what to offer in it. */}
+          <Form key={mode} gap={spacing.md}>
           <TextField
             label={t("auth.email")}
             value={email}
@@ -146,7 +149,7 @@ export default function LoginScreen() {
             onBlur={() => setTouched((value) => ({ ...value, email: true }))}
             error={showEmailError ? t(showEmailError) : undefined}
             autoCapitalize="none"
-            autoComplete="email"
+            autoComplete="username"
             keyboardType="email-address"
             textContentType="emailAddress"
             returnKeyType="next"
@@ -208,6 +211,7 @@ export default function LoginScreen() {
             loading={loading}
             muted={invalid}
           />
+          </Form>
 
           <Pressable onPress={switchMode} hitSlop={8} style={{ alignSelf: "center", padding: spacing.sm }}>
             <AppText variant="label" secondary>

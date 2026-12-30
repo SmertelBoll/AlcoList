@@ -1,3 +1,5 @@
+import { useCallback } from "react";
+import { useFocusEffect } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
@@ -5,6 +7,7 @@ import type { IconName } from "@/constants/appearance";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { fonts } from "@/theme/tokens";
+import { paintEdge } from "@/utils/page";
 
 const TABS: { name: string; title: string; icon: IconName }[] = [
   { name: "stats", title: "nav.stats", icon: "chart-bar" },
@@ -22,6 +25,12 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
+  useFocusEffect(
+    useCallback(() => {
+      paintEdge(colors.surface);
+      return () => paintEdge(null);
+    }, [colors.surface])
+  );
   return (
     <Tabs
       backBehavior="initialRoute"

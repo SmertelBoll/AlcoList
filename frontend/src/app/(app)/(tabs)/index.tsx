@@ -19,13 +19,16 @@ import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { IconButton } from "@/components/IconButton";
 import { LogoText } from "@/components/Logo";
-import { MONTH_ROWS, MonthPage, ROW_HEIGHT } from "@/components/MonthPage";
+import { MIN_MONTH_HEIGHT, MonthPage } from "@/components/MonthPage";
 import { useSheet } from "@/components/sheet/SheetProvider";
 import { StatTile } from "@/components/stats/StatTile";
 
 // Months the calendar can be swiped to: ten years back and one ahead.
 const MONTHS_BACK = 120;
 const PAGES = Array.from({ length: MONTHS_BACK + 13 }, (_, index) => index);
+
+// On a tall window the calendar stops growing here.
+const MAX_SCREEN_HEIGHT = 860;
 
 // Android swipes by whole physical pixels: a page of another width drifts a little further with every month.
 const wholePixels = (size: number) => Math.floor(size * PixelRatio.get()) / PixelRatio.get();
@@ -44,7 +47,7 @@ export default function CalendarScreen() {
   const rates = useRates();
 
   const list = useRef<FlatList<number>>(null);
-  const [width, setWidth] = useState(0);
+  const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const [page, setPage] = useState(MONTHS_BACK);
 
   const firstDay = user?.settings.firstDayOfWeek ?? 1;
@@ -81,6 +84,7 @@ export default function CalendarScreen() {
         year={first.getFullYear()}
         month={first.getMonth()}
         width={width}
+        height={height}
         firstDay={firstDay}
         today={today}
         soberUntil={sober}
@@ -92,13 +96,14 @@ export default function CalendarScreen() {
   };
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.md, paddingBottom: spacing.lg, gap: spacing.md }}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ flexGrow: 1, maxHeight: MAX_SCREEN_HEIGHT, paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: spacing.md }}>
       <View style={{ height: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <LogoText size={22} />
         {page !== MONTHS_BACK && <Button title={t("dates.today")} variant="secondary" onPress={() => goTo(MONTHS_BACK)} style={{ minHeight: 40 }} />}
       </View>
 
-      <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, paddingVertical: spacing.md, gap: spacing.sm }}>
+      {/* Takes the height the rest leaves, so the whole screen fits without scrolling. */}
+      <View style={{ flexGrow: 1, backgroundColor: colors.surface, borderRadius: radius.lg, paddingVertical: spacing.md, gap: spacing.sm }}>
         <View style={{ flexDirection: "row", alignItems: "center", paddingLeft: spacing.lg, paddingRight: spacing.md, gap: spacing.sm }}>
           <View style={{ flex: 1, flexDirection: "row", alignItems: "baseline", gap: spacing.sm }}>
             <AppText variant="title" accessibilityRole="header" style={{ fontSize: 26 }}>
@@ -118,7 +123,10 @@ export default function CalendarScreen() {
           ))}
         </View>
 
-        <View style={{ marginHorizontal: spacing.sm, height: ROW_HEIGHT * MONTH_ROWS }} onLayout={(event) => setWidth(wholePixels(event.nativeEvent.layout.width))}>
+        <View
+          style={{ flexGrow: 1, minHeight: MIN_MONTH_HEIGHT, marginHorizontal: spacing.sm }}
+          onLayout={({ nativeEvent: { layout } }) => setSize({ width: wholePixels(layout.width), height: wholePixels(layout.height) })}
+        >
           {width > 0 && (
             <FlatList
               // Another width (rotation, a folded phone) needs every page measured again.
@@ -137,7 +145,8 @@ export default function CalendarScreen() {
               windowSize={3}
               onScroll={onScroll}
               scrollEventThrottle={16}
-              style={{ width }}
+              // Outside the layout: its own height must not keep the calendar from shrinking.
+              style={{ position: "absolute", top: 0, left: 0, width, height }}
             />
           )}
         </View>

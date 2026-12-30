@@ -396,5 +396,19 @@
   "periods.week": "Týden",
   "periods.month": "Měsíc",
   "periods.year": "Rok",
-  "drinks.name": "Název"
+  "drinks.name": "Název",
+  "common.apply": "Použít",
+  "dates.previousYear": "Předchozí rok",
+  "dates.nextYear": "Další rok",
+  "periods.custom": "Vybrat data",
+  "stats.highest": "Nejvíce: {{value}}",
+  "data.export": "Exportovat data",
+  "data.exportHint": "Záznamy, poznámky a vlastní nápoje v jednom souboru",
+  "data.exportNoPhotos": "Uloženo, ale některé obrázky se do souboru nepodařilo přidat",
+  "data.import": "Importovat data",
+  "data.importHint": "Přidá z exportovaného souboru to, co tu chybí",
+  "data.importFound": "Bude přidáno: záznamy – {{entries}}, vlastní nápoje – {{drinks}}, poznámky – {{notes}}. Co už máte, zůstane beze změny",
+  "data.importNothing": "Vše z tohoto souboru už tu je",
+  "data.importBadFile": "Toto není soubor AlcoList",
+  "data.imported": "Data přidána"
 }

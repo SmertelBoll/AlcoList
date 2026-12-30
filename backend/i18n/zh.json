@@ -390,5 +390,19 @@
   "periods.week": "周",
   "periods.month": "月",
   "periods.year": "年",
-  "drinks.name": "名称"
+  "drinks.name": "名称",
+  "common.apply": "应用",
+  "dates.previousYear": "上一年",
+  "dates.nextYear": "下一年",
+  "periods.custom": "选择日期",
+  "stats.highest": "最高：{{value}}",
+  "data.export": "导出数据",
+  "data.exportHint": "将记录、备注和自定义饮品保存为一个文件",
+  "data.exportNoPhotos": "已保存，但部分图片未能加入文件",
+  "data.import": "导入数据",
+  "data.importHint": "从导出的文件中添加此处没有的内容",
+  "data.importFound": "将添加：记录 – {{entries}}，自定义饮品 – {{drinks}}，备注 – {{notes}}。已有内容保持不变",
+  "data.importNothing": "此文件中的内容均已存在",
+  "data.importBadFile": "这不是 AlcoList 文件",
+  "data.imported": "数据已添加"
 }

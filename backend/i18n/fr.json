@@ -394,5 +394,19 @@
   "periods.week": "Semaine",
   "periods.month": "Mois",
   "periods.year": "Année",
-  "drinks.name": "Nom"
+  "drinks.name": "Nom",
+  "common.apply": "Appliquer",
+  "dates.previousYear": "Année précédente",
+  "dates.nextYear": "Année suivante",
+  "periods.custom": "Choisir les dates",
+  "stats.highest": "Maximum : {{value}}",
+  "data.export": "Exporter les données",
+  "data.exportHint": "Entrées, notes et vos boissons dans un seul fichier",
+  "data.exportNoPhotos": "Enregistré, mais certaines images n'ont pas pu être ajoutées au fichier",
+  "data.import": "Importer des données",
+  "data.importHint": "Ajoute ce qui manque depuis un fichier exporté",
+  "data.importFound": "À ajouter : entrées – {{entries}}, boissons personnelles – {{drinks}}, notes – {{notes}}. Ce que vous avez déjà ne change pas",
+  "data.importNothing": "Tout le contenu de ce fichier est déjà ici",
+  "data.importBadFile": "Ce n'est pas un fichier AlcoList",
+  "data.imported": "Données ajoutées"
 }

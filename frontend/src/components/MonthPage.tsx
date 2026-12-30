@@ -9,14 +9,16 @@ import { formatDayTitle, monthGrid } from "@/utils/dates";
 import { AppText } from "./AppText";
 import { DrinkIcon, EmptyGlass } from "./DrinkIcon";
 
-export const ROW_HEIGHT = 70;
-export const MONTH_ROWS = 6;
-const ICON = 40;
+// The lowest the calendar gets: six weeks, each with room for a small icon and the number. Below that the page scrolls.
+export const MIN_MONTH_HEIGHT = 6 * 46;
+const NUMBER_HEIGHT = 22;
+const MAX_ICON = 52;
 
 type Props = {
   year: number;
   month: number;
   width: number;
+  height: number;
   firstDay: number;
   today: string;
   // Days up to this one with nothing entered count as days without alcohol.
@@ -27,15 +29,19 @@ type Props = {
 };
 
 // One month of the calendar. A day shows what was drunk; an empty glass when nothing was; and only its number while
-// it isn't known yet: yesterday, today and the days to come.
-export const MonthPage = memo(function MonthPage({ year, month, width, firstDay, today, soberUntil, days, drinkOf, onDay }: Props) {
+// it isn't known yet: yesterday, today and the days to come. The weeks share the whole height, so a month of five has
+// taller rows than one of six and nothing below the calendar moves.
+export const MonthPage = memo(function MonthPage({ year, month, width, height, firstDay, today, soberUntil, days, drinkOf, onDay }: Props) {
   const { colors } = useTheme();
   const { lang } = useI18n();
-  const cell = { width: Math.floor(width / 7), height: ROW_HEIGHT, alignItems: "center", justifyContent: "flex-end", paddingBottom: 4 } as const;
+  const cells = monthGrid(year, month, firstDay);
+  const row = Math.floor(height / Math.ceil(cells.length / 7));
+  const icon = Math.min(MAX_ICON, row - NUMBER_HEIGHT - 6);
+  const cell = { width: Math.floor(width / 7), height: row, alignItems: "center", justifyContent: "flex-end", paddingBottom: 4 } as const;
 
   return (
     <View style={{ width, flexDirection: "row", flexWrap: "wrap", alignContent: "flex-start", justifyContent: "flex-start", paddingHorizontal: (width - cell.width * 7) / 2 }}>
-      {monthGrid(year, month, firstDay).map((date, index) => {
+      {cells.map((date, index) => {
         if (!date) return <View key={`blank-${index}`} style={cell} />;
         const entries = days.get(date);
         const number = String(Number(date.slice(8)));
@@ -58,8 +64,8 @@ export const MonthPage = memo(function MonthPage({ year, month, width, firstDay,
             accessibilityLabel={[formatDayTitle(date, lang), drink?.name].filter(Boolean).join(", ")}
             style={({ pressed }) => [cell, { borderRadius: radius.md, backgroundColor: pressed ? colors.selected : "transparent" }]}
           >
-            {summary && drink ? <DrinkIcon look={drink.look} level={summary.level} size={ICON} /> : date <= soberUntil ? <EmptyGlass size={ICON} /> : null}
-            <View style={{ minWidth: 26, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: date === today ? colors.accent : "transparent" }}>
+            {summary && drink ? <DrinkIcon look={drink.look} level={summary.level} size={icon} /> : date <= soberUntil ? <EmptyGlass size={icon} /> : null}
+            <View style={{ minWidth: 26, height: NUMBER_HEIGHT, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: date === today ? colors.accent : "transparent" }}>
               <AppText variant="label" color={date === today ? colors.onAccent : entries ? colors.text : colors.textSecondary}>
                 {number}
               </AppText>

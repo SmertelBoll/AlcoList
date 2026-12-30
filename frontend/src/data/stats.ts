@@ -83,12 +83,13 @@ export const periodStats = (entries: Entry[], range: Pick<PeriodRange, "start" |
   };
 };
 
+const MAX_DAY_BARS = 62;
+
 export type Bucket = { key: string; start: string; end: string; volume: number };
 
-// The bars of the chart: days of a week or month, months of a year, and years for all time (months while it's all
-// within two years).
+// The bars of the chart: days of a week, a month or up to two months; otherwise months, and years for more than two.
 export const volumeBuckets = (entries: Entry[], range: PeriodRange): Bucket[] => {
-  const size = range.kind === "week" || range.kind === "month" ? 10 : range.kind === "year" || spanInYears(range) < 2 ? 7 : 4;
+  const size = addDays(range.start, MAX_DAY_BARS) > range.end ? 10 : spanInYears(range) <= 2 ? 7 : 4;
   const buckets: Bucket[] = [];
   const byKey = new Map<string, Bucket>();
   const cursor = parseLocalDate(range.start);

@@ -392,5 +392,19 @@
   "periods.week": "Uke",
   "periods.month": "Måned",
   "periods.year": "År",
-  "drinks.name": "Navn"
+  "drinks.name": "Navn",
+  "common.apply": "Bruk",
+  "dates.previousYear": "Forrige år",
+  "dates.nextYear": "Neste år",
+  "periods.custom": "Velg datoer",
+  "stats.highest": "Høyest: {{value}}",
+  "data.export": "Eksporter data",
+  "data.exportHint": "Oppføringer, notater og egne drikker i én fil",
+  "data.exportNoPhotos": "Lagret, men noen bilder kunne ikke legges til i filen",
+  "data.import": "Importer data",
+  "data.importHint": "Legger til det som mangler fra en eksportert fil",
+  "data.importFound": "Legges til: oppføringer – {{entries}}, egne drikker – {{drinks}}, notater – {{notes}}. Det du allerede har, endres ikke",
+  "data.importNothing": "Alt i denne filen finnes her allerede",
+  "data.importBadFile": "Dette er ikke en AlcoList-fil",
+  "data.imported": "Data lagt til"
 }

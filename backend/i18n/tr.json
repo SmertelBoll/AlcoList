@@ -392,5 +392,19 @@
   "periods.week": "Hafta",
   "periods.month": "Ay",
   "periods.year": "Yıl",
-  "drinks.name": "Ad"
+  "drinks.name": "Ad",
+  "common.apply": "Uygula",
+  "dates.previousYear": "Önceki yıl",
+  "dates.nextYear": "Sonraki yıl",
+  "periods.custom": "Tarihleri seç",
+  "stats.highest": "En yüksek: {{value}}",
+  "data.export": "Verileri dışa aktar",
+  "data.exportHint": "Kayıtlar, notlar ve kendi içecekleriniz tek dosyada",
+  "data.exportNoPhotos": "Kaydedildi, ancak bazı resimler dosyaya eklenemedi",
+  "data.import": "Verileri içe aktar",
+  "data.importHint": "Dışa aktarılan dosyadan eksik olanları ekler",
+  "data.importFound": "Eklenecek: kayıtlar – {{entries}}, kendi içecekleriniz – {{drinks}}, notlar – {{notes}}. Mevcut verileriniz değişmez",
+  "data.importNothing": "Bu dosyadaki her şey zaten burada",
+  "data.importBadFile": "Bu bir AlcoList dosyası değil",
+  "data.imported": "Veriler eklendi"
 }

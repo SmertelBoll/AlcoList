@@ -392,5 +392,19 @@
   "periods.week": "Hét",
   "periods.month": "Hónap",
   "periods.year": "Év",
-  "drinks.name": "Név"
+  "drinks.name": "Név",
+  "common.apply": "Alkalmaz",
+  "dates.previousYear": "Előző év",
+  "dates.nextYear": "Következő év",
+  "periods.custom": "Dátumok kiválasztása",
+  "stats.highest": "Legtöbb: {{value}}",
+  "data.export": "Adatok exportálása",
+  "data.exportHint": "Bejegyzések, jegyzetek és saját italok egy fájlban",
+  "data.exportNoPhotos": "Mentve, de néhány kép nem került be a fájlba",
+  "data.import": "Adatok importálása",
+  "data.importHint": "Hozzáadja egy exportált fájlból, ami itt hiányzik",
+  "data.importFound": "Hozzáadásra kerül: bejegyzések – {{entries}}, saját italok – {{drinks}}, jegyzetek – {{notes}}. A meglévő adatok nem változnak",
+  "data.importNothing": "A fájlban lévő minden adat már itt van",
+  "data.importBadFile": "Ez nem AlcoList-fájl",
+  "data.imported": "Adatok hozzáadva"
 }

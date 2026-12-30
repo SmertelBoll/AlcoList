@@ -392,5 +392,19 @@
   "periods.week": "Εβδομάδα",
   "periods.month": "Μήνας",
   "periods.year": "Έτος",
-  "drinks.name": "Όνομα"
+  "drinks.name": "Όνομα",
+  "common.apply": "Εφαρμογή",
+  "dates.previousYear": "Προηγούμενο έτος",
+  "dates.nextYear": "Επόμενο έτος",
+  "periods.custom": "Επιλογή ημερομηνιών",
+  "stats.highest": "Υψηλότερο: {{value}}",
+  "data.export": "Εξαγωγή δεδομένων",
+  "data.exportHint": "Καταχωρίσεις, σημειώσεις και δικά σας ποτά σε ένα αρχείο",
+  "data.exportNoPhotos": "Αποθηκεύτηκε, αλλά ορισμένες εικόνες δεν προστέθηκαν στο αρχείο",
+  "data.import": "Εισαγωγή δεδομένων",
+  "data.importHint": "Προσθέτει ό,τι λείπει από ένα αρχείο εξαγωγής",
+  "data.importFound": "Θα προστεθούν: καταχωρίσεις – {{entries}}, δικά σας ποτά – {{drinks}}, σημειώσεις – {{notes}}. Όσα έχετε ήδη δεν αλλάζουν",
+  "data.importNothing": "Όλα όσα περιέχει το αρχείο υπάρχουν ήδη εδώ",
+  "data.importBadFile": "Αυτό δεν είναι αρχείο AlcoList",
+  "data.imported": "Τα δεδομένα προστέθηκαν"
 }

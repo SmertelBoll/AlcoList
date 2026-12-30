@@ -58,11 +58,11 @@ export const formatMonthTitle = (year: number, month: number, lang: string) =>
   safeFormat(new Date(year, month, 1, 12), lang, { month: "long", year: "numeric" });
 
 // Weekday names starting from the user's first day of the week (0 = Sunday).
-export const weekdayNames = (lang: string, firstDay: number) =>
+export const weekdayNames = (lang: string, firstDay: number, style: "short" | "long" = "short") =>
   Array.from({ length: 7 }, (_, i) => {
     const day = (firstDay + i) % 7;
     // 2023-01-01 was a Sunday.
-    return safeFormat(new Date(2023, 0, 1 + day, 12), lang, { weekday: "short" });
+    return safeFormat(new Date(2023, 0, 1 + day, 12), lang, { weekday: style });
   });
 
 // Cells of a month grid: leading blanks (null) so the 1st lands under its weekday.

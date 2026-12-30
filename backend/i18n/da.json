@@ -392,5 +392,19 @@
   "periods.week": "Uge",
   "periods.month": "Måned",
   "periods.year": "År",
-  "drinks.name": "Navn"
+  "drinks.name": "Navn",
+  "common.apply": "Anvend",
+  "dates.previousYear": "Forrige år",
+  "dates.nextYear": "Næste år",
+  "periods.custom": "Vælg datoer",
+  "stats.highest": "Højest: {{value}}",
+  "data.export": "Eksportér data",
+  "data.exportHint": "Registreringer, noter og dine egne drikke i én fil",
+  "data.exportNoPhotos": "Gemt, men nogle billeder kunne ikke føjes til filen",
+  "data.import": "Importér data",
+  "data.importHint": "Tilføjer det, der mangler, fra en eksporteret fil",
+  "data.importFound": "Tilføjes: registreringer – {{entries}}, egne drikke – {{drinks}}, noter – {{notes}}. Det, du allerede har, ændres ikke",
+  "data.importNothing": "Alt i denne fil er her allerede",
+  "data.importBadFile": "Dette er ikke en AlcoList-fil",
+  "data.imported": "Data tilføjet"
 }
