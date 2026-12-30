@@ -23,6 +23,8 @@ type Props = {
   today: string;
   // Days up to this one with nothing entered count as days without alcohol.
   soberUntil: string;
+  // Others marked as such.
+  soberDays: Set<string>;
   days: Map<string, Entry[]>;
   drinkOf: (id: string) => DrinkInfo;
   onDay: (date: string) => void;
@@ -31,7 +33,7 @@ type Props = {
 // One month of the calendar. A day shows what was drunk; an empty glass when nothing was; and only its number while
 // it isn't known yet: yesterday, today and the days to come. The weeks share the whole height, so a month of five has
 // taller rows than one of six and nothing below the calendar moves.
-export const MonthPage = memo(function MonthPage({ year, month, width, height, firstDay, today, soberUntil, days, drinkOf, onDay }: Props) {
+export const MonthPage = memo(function MonthPage({ year, month, width, height, firstDay, today, soberUntil, soberDays, days, drinkOf, onDay }: Props) {
   const { colors } = useTheme();
   const { lang } = useI18n();
   const cells = monthGrid(year, month, firstDay);
@@ -64,7 +66,7 @@ export const MonthPage = memo(function MonthPage({ year, month, width, height, f
             accessibilityLabel={[formatDayTitle(date, lang), drink?.name].filter(Boolean).join(", ")}
             style={({ pressed }) => [cell, { borderRadius: radius.md, backgroundColor: pressed ? colors.selected : "transparent" }]}
           >
-            {summary && drink ? <DrinkIcon look={drink.look} level={summary.level} size={icon} /> : date <= soberUntil ? <EmptyGlass size={icon} /> : null}
+            {summary && drink ? <DrinkIcon look={drink.look} level={summary.level} size={icon} /> : date <= soberUntil || soberDays.has(date) ? <EmptyGlass size={icon} /> : null}
             <View style={{ minWidth: 26, height: NUMBER_HEIGHT, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: date === today ? colors.accent : "transparent" }}>
               <AppText variant="label" color={date === today ? colors.onAccent : entries ? colors.text : colors.textSecondary}>
                 {number}

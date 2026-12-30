@@ -21,6 +21,7 @@ import { canUseFiles, pickFile, saveFile } from "@/utils/files";
 import { XLSX_MIME } from "@/utils/xlsx";
 import { KEYBOARD_GAP } from "@/utils/keyboard";
 import { useDialog } from "@/components/AppDialog";
+import { usePagePadding, useWide } from "@/utils/useWide";
 import { AppText } from "@/components/AppText";
 import { Avatar } from "@/components/Avatar";
 import { whileBlocking } from "@/components/BlockingOverlay";
@@ -28,6 +29,7 @@ import { Button } from "@/components/Button";
 import { ColorPicker } from "@/components/ColorPicker";
 import { DrinkIcon } from "@/components/DrinkIcon";
 import { IconPicker } from "@/components/IconPicker";
+import { Columns } from "@/components/Columns";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { SegmentedSwitch } from "@/components/SegmentedSwitch";
 import { SelectField } from "@/components/SelectField";
@@ -58,6 +60,8 @@ export default function ProfileScreen() {
   // The profile being edited; null while it's only shown.
   const [draft, setDraft] = useState<{ name: string; icon: string; color: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const padding = usePagePadding();
+  const wide = useWide();
 
   const weekdays = useMemo(() => {
     // From Sunday on.
@@ -166,95 +170,102 @@ export default function ProfileScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScreenHeader title={t("nav.profile")} left="none" />
-      <KeyboardAwareScrollView bottomOffset={KEYBOARD_GAP} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing.md, gap: spacing.lg }}>
-        <View style={{ alignItems: "center", gap: spacing.sm, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, paddingBottom: draft ? spacing.lg : spacing.sm }}>
-          <Avatar icon={draft?.icon ?? user.avatar.icon} color={draft?.color ?? user.avatar.color} size={88} />
-          <AppText variant="title" style={{ textAlign: "center" }}>
-            {draft?.name.trim() || user.name}
-          </AppText>
-          <AppText secondary style={{ textAlign: "center" }}>
-            {user.email}
-          </AppText>
-          {!draft && (
-            <Button
-              title={t("common.edit")}
-              icon="pencil-outline"
-              variant="text"
-              onPress={() => setDraft({ name: user.name, icon: user.avatar.icon, color: user.avatar.color })}
-            />
-          )}
-        </View>
-
-        {draft && (
-          <View style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, gap: spacing.md }}>
-            <TextField
-              label={t("profile.name")}
-              value={draft.name}
-              onChangeText={(name) => setDraft({ ...draft, name })}
-              maxLength={50}
-              error={draft.name.trim() ? undefined : t("common.required")}
-            />
-            <IconPicker label={t("profile.icon")} sections={AVATAR_ICON_SECTIONS} value={draft.icon} color={draft.color} onChange={(icon) => setDraft({ ...draft, icon })} />
-            <ColorPicker label={t("profile.color")} value={draft.color} onChange={(color) => setDraft({ ...draft, color })} />
-            <Button title={t("common.save")} icon="check" onPress={saveProfile} disabled={!draft.name.trim()} />
-            <Button title={t("common.cancel")} variant="text" onPress={() => setDraft(null)} />
-          </View>
-        )}
-
-        <SettingsCard title={t("drinks.mine")}>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", rowGap: spacing.sm }}>
-            {ownDrinks.map((drink) => (
-              <Pressable
-                key={drink.id}
-                onPress={() => openOwnDrink(drink)}
-                accessibilityRole="button"
-                accessibilityLabel={`${t("common.edit")}: ${drink.name}`}
-                style={({ pressed }) => ({ width: "25%", alignItems: "center", gap: spacing.xs, padding: spacing.xs, borderRadius: radius.md, backgroundColor: pressed ? colors.selected : "transparent" })}
-              >
-                <DrinkIcon look={lookOf(drink)} size={48} />
-                <AppText variant="caption" numberOfLines={1}>
-                  {drink.name}
-                </AppText>
-              </Pressable>
-            ))}
-            <Pressable
-              onPress={() => openOwnDrink(null)}
-              accessibilityRole="button"
-              accessibilityLabel={t("drinks.new")}
-              style={({ pressed }) => ({ width: "25%", alignItems: "center", gap: spacing.xs, padding: spacing.xs, borderRadius: radius.md, backgroundColor: pressed ? colors.selected : "transparent" })}
-            >
-              <View style={{ width: 48, height: 48, borderRadius: radius.md, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.textSecondary, alignItems: "center", justifyContent: "center" }}>
-                <MaterialCommunityIcons name="plus" size={26} color={colors.text} />
-              </View>
-              <AppText variant="caption" numberOfLines={1}>
-                {t("common.add")}
-              </AppText>
-            </Pressable>
-          </View>
-        </SettingsCard>
-
-        <SettingsCard title={t("nav.settings")}>
-          <SelectField label={t("settings.language")} value={user.language} options={languages} onChange={(language) => save({ language })} />
-          <SelectField label={t("onboarding.currency")} value={user.baseCurrency} options={currencies} pinned={pinned} onChange={(baseCurrency) => save({ baseCurrency })} />
-          <View style={{ gap: spacing.xs }}>
-            <AppText variant="label">{t("settings.theme")}</AppText>
-            <SegmentedSwitch options={THEMES.map((value) => ({ value, label: t(`settings.theme.${value}`) }))} value={user.theme} onChange={(theme) => save({ theme })} />
-          </View>
-          <ChoiceField
-            label={t("settings.firstDay")}
-            value={String(user.settings.firstDayOfWeek)}
-            options={weekdays}
-            onChange={(day) => save({ settings: { firstDayOfWeek: Number(day) } })}
-          />
-        </SettingsCard>
-
-        <SettingsCard title={t("settings.data")} flush>
-          <SyncIndicator />
-          {canUseFiles && (
+      <KeyboardAwareScrollView bottomOffset={KEYBOARD_GAP} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding, paddingTop: wide ? spacing.sm : padding, gap: spacing.lg }}>
+        <Columns
+          left={
             <>
-              <SettingsLink icon="tray-arrow-down" label={t("data.export")} hint={t("data.exportHint")} onPress={exportFile} />
-              <SettingsLink icon="tray-arrow-up" label={t("data.import")} hint={t("data.importHint")} onPress={importFile} />
-              <SettingsLink icon="microsoft-excel" label={t("data.excel")} hint={t("data.excelHint")} onPress={exportExcel} />
+              <View style={{ alignItems: "center", gap: spacing.sm, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, paddingBottom: draft ? spacing.lg : spacing.sm }}>
+                <Avatar icon={draft?.icon ?? user.avatar.icon} color={draft?.color ?? user.avatar.color} size={88} />
+                <AppText variant="title" style={{ textAlign: "center" }}>
+                  {draft?.name.trim() || user.name}
+                </AppText>
+                <AppText secondary style={{ textAlign: "center" }}>
+                  {user.email}
+                </AppText>
+                {!draft && (
+                  <Button
+                    title={t("common.edit")}
+                    icon="pencil-outline"
+                    variant="text"
+                    onPress={() => setDraft({ name: user.name, icon: user.avatar.icon, color: user.avatar.color })}
+                  />
+                )}
+              </View>
+
+              {draft && (
+                <View style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, gap: spacing.md }}>
+                  <TextField
+                    label={t("profile.name")}
+                    value={draft.name}
+                    onChangeText={(name) => setDraft({ ...draft, name })}
+                    maxLength={50}
+                    error={draft.name.trim() ? undefined : t("common.required")}
+                  />
+                  <IconPicker label={t("profile.icon")} sections={AVATAR_ICON_SECTIONS} value={draft.icon} color={draft.color} onChange={(icon) => setDraft({ ...draft, icon })} />
+                  <ColorPicker label={t("profile.color")} value={draft.color} onChange={(color) => setDraft({ ...draft, color })} />
+                  <Button title={t("common.save")} icon="check" onPress={saveProfile} disabled={!draft.name.trim()} />
+                  <Button title={t("common.cancel")} variant="text" onPress={() => setDraft(null)} />
+                </View>
+              )}
+
+              <SettingsCard title={t("drinks.mine")}>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", rowGap: spacing.sm }}>
+                  {ownDrinks.map((drink) => (
+                    <Pressable
+                      key={drink.id}
+                      onPress={() => openOwnDrink(drink)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${t("common.edit")}: ${drink.name}`}
+                      style={({ pressed }) => ({ width: "25%", alignItems: "center", gap: spacing.xs, padding: spacing.xs, borderRadius: radius.md, backgroundColor: pressed ? colors.selected : "transparent" })}
+                    >
+                      <DrinkIcon look={lookOf(drink)} size={48} />
+                      <AppText variant="caption" numberOfLines={1}>
+                        {drink.name}
+                      </AppText>
+                    </Pressable>
+                  ))}
+                  <Pressable
+                    onPress={() => openOwnDrink(null)}
+                    accessibilityRole="button"
+                    accessibilityLabel={t("drinks.new")}
+                    style={({ pressed }) => ({ width: "25%", alignItems: "center", gap: spacing.xs, padding: spacing.xs, borderRadius: radius.md, backgroundColor: pressed ? colors.selected : "transparent" })}
+                  >
+                    <View style={{ width: 48, height: 48, borderRadius: radius.md, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.textSecondary, alignItems: "center", justifyContent: "center" }}>
+                      <MaterialCommunityIcons name="plus" size={26} color={colors.text} />
+                    </View>
+                    <AppText variant="caption" numberOfLines={1}>
+                      {t("common.add")}
+                    </AppText>
+                  </Pressable>
+                </View>
+              </SettingsCard>
+
+              <SettingsCard title={t("nav.settings")}>
+                <SelectField label={t("settings.language")} value={user.language} options={languages} onChange={(language) => save({ language })} />
+                <SelectField label={t("onboarding.currency")} value={user.baseCurrency} options={currencies} pinned={pinned} onChange={(baseCurrency) => save({ baseCurrency })} />
+                <View style={{ gap: spacing.xs }}>
+                  <AppText variant="label">{t("settings.theme")}</AppText>
+                  <SegmentedSwitch options={THEMES.map((value) => ({ value, label: t(`settings.theme.${value}`) }))} value={user.theme} onChange={(theme) => save({ theme })} />
+                </View>
+                <ChoiceField
+                  label={t("settings.firstDay")}
+                  value={String(user.settings.firstDayOfWeek)}
+                  options={weekdays}
+                  onChange={(day) => save({ settings: { firstDayOfWeek: Number(day) } })}
+                />
+              </SettingsCard>
+
+            </>
+          }
+          right={
+            <>
+              <SettingsCard title={t("settings.data")} flush>
+                <SyncIndicator />
+                {canUseFiles && (
+                  <>
+                    <SettingsLink icon="tray-arrow-down" label={t("data.export")} hint={t("data.exportHint")} onPress={exportFile} />
+                    <SettingsLink icon="tray-arrow-up" label={t("data.import")} hint={t("data.importHint")} onPress={importFile} />
+                    <SettingsLink icon="microsoft-excel" label={t("data.excel")} hint={t("data.excelHint")} onPress={exportExcel} />
             </>
           )}
           <SettingsLink icon="delete-sweep-outline" label={t("data.delete")} hint={t("data.deleteHint")} onPress={removeData} danger />
@@ -273,6 +284,9 @@ export default function ProfileScreen() {
         <AppText variant="caption" secondary selectable style={{ textAlign: "center" }}>
           {t("profile.accountId", { id: user.id })}
         </AppText>
+            </>
+          }
+        />
       </KeyboardAwareScrollView>
     </View>
   );

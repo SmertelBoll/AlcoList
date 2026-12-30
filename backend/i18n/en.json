@@ -362,6 +362,7 @@
   "drink.mix": "Mix",
   "drink.unknown": "Unknown drink",
   "day.addDrink": "Add drink",
+  "day.sober": "Didn't drink",
   "day.note": "Add a note",
   "entry.ml": "ml",
   "entry.volume": "Volume",

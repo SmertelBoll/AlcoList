@@ -8,6 +8,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { fonts } from "@/theme/tokens";
 import { paintEdge } from "@/utils/page";
+import { useWide } from "@/utils/useWide";
 
 const TABS: { name: string; title: string; icon: IconName }[] = [
   { name: "stats", title: "nav.stats", icon: "chart-bar" },
@@ -25,11 +26,13 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
+  // The menu is at the side there.
+  const wide = useWide();
   useFocusEffect(
     useCallback(() => {
-      paintEdge(colors.surface);
+      paintEdge(wide ? null : colors.surface);
       return () => paintEdge(null);
-    }, [colors.surface])
+    }, [wide, colors.surface])
   );
   return (
     <Tabs
@@ -37,7 +40,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: colors.background },
-        tabBarStyle: { backgroundColor: colors.surface, borderTopWidth: 0, height: BAR_HEIGHT + insets.bottom, paddingTop: 6 },
+        tabBarStyle: { display: wide ? "none" : "flex", backgroundColor: colors.surface, borderTopWidth: 0, height: BAR_HEIGHT + insets.bottom, paddingTop: 6 },
         tabBarActiveTintColor: colors.mark,
         tabBarInactiveTintColor: colors.textSecondary,
         tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12 },

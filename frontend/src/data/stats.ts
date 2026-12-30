@@ -4,7 +4,7 @@ import { convert, type Rates } from "./rates";
 import type { Entry } from "./types";
 
 // A day with nothing entered counts as a day without alcohol from the day before yesterday back. Yesterday and today
-// may simply not be filled in yet, so without an entry they count as neither.
+// may simply not be filled in yet: without an entry they count as neither, unless marked with "Didn't drink".
 export const soberUntil = (today: string) => addDays(today, -2);
 
 export type DrinkTotal = { drinkId: string; count: number; volume: number; spent: number };
@@ -27,7 +27,7 @@ export type PeriodStats = {
   weekdays: { drank: number; known: number }[];
 };
 
-export const periodStats = (entries: Entry[], range: Pick<PeriodRange, "start" | "end">, today: string, currency: string, rates: Rates): PeriodStats => {
+export const periodStats = (entries: Entry[], range: Pick<PeriodRange, "start" | "end">, today: string, currency: string, rates: Rates, marked: Set<string>): PeriodStats => {
   const inside = entries.filter((entry) => entry.date >= range.start && entry.date <= range.end);
   const drank = new Set(inside.map((entry) => entry.date));
   const sober = soberUntil(today);
@@ -40,7 +40,7 @@ export const periodStats = (entries: Entry[], range: Pick<PeriodRange, "start" |
   const cursor = parseLocalDate(range.start);
   for (let date = range.start; date <= end; ) {
     const had = drank.has(date);
-    if (had || date <= sober) {
+    if (had || date <= sober || marked.has(date)) {
       const weekday = weekdays[cursor.getDay()];
       knownDays += 1;
       weekday.known += 1;

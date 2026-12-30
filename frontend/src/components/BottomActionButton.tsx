@@ -5,6 +5,7 @@ import { Button } from "./Button";
 
 type Props = React.ComponentProps<typeof Button>;
 
+// On a computer a screen with ScreenHeader puts its `action` there instead of this.
 // Pinned to the bottom of the screen, independent of scrolling (spec 2.7). Content above it needs
 // paddingBottom: useBottomSpace() so the last item stays reachable.
 export function BottomActionButton(props: Props) {

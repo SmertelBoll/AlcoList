@@ -17,7 +17,7 @@ const VERSION = 1;
 
 type FileDrink = Omit<Drink, "createdAt" | "updatedAt" | "photoId"> & { photo: string | null };
 type FileEntry = Omit<Entry, "createdAt" | "updatedAt">;
-type FileNote = { date: string; text: string };
+type FileNote = { date: string; text: string; sober?: true };
 
 const toDataUrl = async (uri: string) => {
   const response = await fetch(uri);
@@ -49,7 +49,7 @@ export const exportData = async () => {
   const entries: FileEntry[] = getSnapshot("entries").map(({ id, drinkId, level, volume, abv, price, currency, date, note, clientCreatedAt }) => ({
     id, drinkId, level, volume, abv, price, currency, date, note, clientCreatedAt,
   }));
-  const dayNotes: FileNote[] = getSnapshot("dayNotes").flatMap(({ date, text }) => (text ? [{ date, text }] : []));
+  const dayNotes: FileNote[] = getSnapshot("dayNotes").flatMap(({ date, text, sober }) => (text || sober ? [{ date, text, ...(sober && { sober }) }] : []));
   const text = JSON.stringify({ app: APP, version: VERSION, exportedAt: new Date().toISOString(), drinks, entries, dayNotes }, null, 1);
   return { text, missingPhotos };
 };
@@ -108,7 +108,9 @@ const readEntry = (raw: unknown): FileEntry | null => {
 };
 
 const readNote = (raw: unknown): FileNote | null =>
-  isObject(raw) && isDate(raw.date) && isText(raw.text, 1000) && raw.text.trim() ? { date: raw.date, text: raw.text } : null;
+  isObject(raw) && isDate(raw.date) && isText(raw.text, 1000) && (raw.text.trim() || raw.sober === true)
+    ? { date: raw.date, text: raw.text, ...(raw.sober === true && { sober: true }) }
+    : null;
 
 const present = <T,>(value: T | null): value is T => value !== null;
 
@@ -155,8 +157,11 @@ export const planImport = (text: string): ImportPlan | null => {
     if (!entryKeys.has(sameEntry(moved))) entries.push(moved);
   }
 
-  const noted = new Set(getSnapshot("dayNotes").flatMap((note) => (note.text ? [note.date] : [])));
-  const dayNotes = file.dayNotes.map(readNote).filter(present).filter((note) => !noted.has(note.date));
+  const known = new Map(getSnapshot("dayNotes").map((note) => [note.date, note]));
+  const dayNotes = file.dayNotes
+    .map(readNote)
+    .filter(present)
+    .filter(({ date, text, sober }) => (text && !known.get(date)?.text) || (sober && !known.get(date)?.sober));
   return { drinks, entries, dayNotes };
 };
 
@@ -170,5 +175,6 @@ export const runImport = async (plan: ImportPlan, userId: string) => {
   }
   await saveEntities("drinks", drinks);
   await saveEntities("entries", plan.entries);
-  for (const { date, text } of plan.dayNotes) await saveDayNote(userId, date, text);
+  const texts = new Map(getSnapshot("dayNotes").map((note) => [note.date, note.text]));
+  for (const { date, text, sober } of plan.dayNotes) await saveDayNote(userId, date, { text: texts.get(date) || text, sober });
 };

@@ -362,6 +362,7 @@
   "drink.mix": "Mix",
   "drink.unknown": "Unbekanntes Getränk",
   "day.addDrink": "Getränk hinzufügen",
+  "day.sober": "Nichts getrunken",
   "day.note": "Notiz hinzufügen",
   "entry.ml": "ml",
   "entry.volume": "Menge",

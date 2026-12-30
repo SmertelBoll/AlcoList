@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { WINDOW_WIDTH } from "@/utils/useWide";
 import { AppText } from "./AppText";
 
 type ToastOptions = { action?: { label: string; onPress: () => void }; kind?: "info" | "error" };
@@ -51,6 +52,9 @@ function ToastView({ toast, onHide }: { toast: ToastState; onHide: () => void })
         onPress={onHide}
         accessibilityLiveRegion="polite"
         style={{
+          width: "100%",
+          maxWidth: WINDOW_WIDTH,
+          alignSelf: "center",
           flexDirection: "row",
           alignItems: "center",
           gap: spacing.md,

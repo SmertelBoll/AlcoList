@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { isHot } from "@/utils/useWide";
 import { AppText } from "../AppText";
 
 // flush: no padding at the sides, for a card of SettingsLink rows, so a pressed row lights up edge to edge.
@@ -49,14 +50,14 @@ export function SettingsLink({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => ({
+      style={(state) => ({
         flexDirection: "row",
         alignItems: "center",
         gap: spacing.md,
         minHeight: 56,
         paddingHorizontal: spacing.md,
         paddingVertical: spacing.sm,
-        backgroundColor: pressed ? colors.selected : "transparent",
+        backgroundColor: isHot(state) ? colors.selected : "transparent",
         opacity: disabled ? 0.5 : 1,
       })}
     >

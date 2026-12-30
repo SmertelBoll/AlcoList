@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Pressable, TextInput, View } from "react-native";
 import { useAuth } from "@/auth/AuthProvider";
-import { saveDayNote, useDayNote, useDays, useDrinks, useRankedDrinks } from "@/data/drinks";
+import { saveDayNote, useDayNote, useDays, useDrinks, useRankedDrinks, useSoberDays } from "@/data/drinks";
 import { reportWriteError } from "@/data/store";
 import type { Entry } from "@/data/types";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { fontSize, fonts, radius, spacing } from "@/theme/tokens";
 import { formatDayTitle } from "@/utils/dates";
+import { useToday } from "@/utils/useToday";
 import { formatMoney } from "@/utils/money";
 import { AppText } from "../AppText";
 import { Button } from "../Button";
@@ -18,7 +19,6 @@ const NOTE_MAX = 1000;
 const NOTE_SAVE_DELAY_MS = 600;
 const NO_ENTRIES: Entry[] = [];
 
-// A day: what was drunk, the button to add a drink, and the day's note at the very bottom.
 export function DaySheet({
   date,
   onClose,
@@ -30,14 +30,34 @@ export function DaySheet({
   onAdd: (drinkId: string) => void;
   onEdit: (entry: Entry) => void;
 }) {
+  const { lang } = useI18n();
+  return (
+    <BottomSheet title={formatDayTitle(date, lang)} onClose={onClose} scrollKey={date}>
+      <DayContent date={date} onAdd={onAdd} onEdit={onEdit} onSober={onClose} />
+    </BottomSheet>
+  );
+}
+
+// A day: what was drunk, the button to add a drink, the one for a day without any, and the day's note at the very bottom.
+export function DayContent({ date, onAdd, onEdit, onSober }: { date: string; onAdd: (drinkId: string) => void; onEdit: (entry: Entry) => void; onSober?: () => void }) {
   const { colors } = useTheme();
   const { t, lang } = useI18n();
+  const { user } = useAuth();
+  const today = useToday();
+  const sober = useSoberDays().has(date);
   const drinks = useDrinks();
   const ranked = useRankedDrinks();
   const entries = useDays().get(date) ?? NO_ENTRIES;
 
+  // A second press takes the mark back.
+  const toggleSober = () => {
+    if (!user) return;
+    saveDayNote(user.id, date, { sober: !sober }).catch(reportWriteError);
+    if (!sober) onSober?.();
+  };
+
   return (
-    <BottomSheet title={formatDayTitle(date, lang)} onClose={onClose} scrollKey={date}>
+    <>
       {entries.length > 0 && (
         <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center" }}>
           {entries.map((entry) => {
@@ -75,8 +95,11 @@ export function DaySheet({
         </View>
       )}
       <Button title={t("day.addDrink")} icon="plus" onPress={() => onAdd(ranked[0].id)} />
+      {entries.length === 0 && date <= today && (
+        <Button title={t("day.sober")} icon={sober ? "check" : undefined} variant="secondary" selected={sober} onPress={toggleSober} />
+      )}
       <DayNoteInput key={date} date={date} />
-    </BottomSheet>
+    </>
   );
 }
 
@@ -95,7 +118,7 @@ function DayNoteInput({ date }: { date: string }) {
     () => () => {
       if (!pending.current || !userId) return;
       clearTimeout(pending.current.timer);
-      saveDayNote(userId, date, pending.current.text.trim()).catch(reportWriteError);
+      saveDayNote(userId, date, { text: pending.current.text.trim() }).catch(reportWriteError);
     },
     [userId, date]
   );
@@ -105,7 +128,7 @@ function DayNoteInput({ date }: { date: string }) {
     if (pending.current) clearTimeout(pending.current.timer);
     const timer = setTimeout(() => {
       pending.current = null;
-      if (userId) saveDayNote(userId, date, next.trim()).catch(reportWriteError);
+      if (userId) saveDayNote(userId, date, { text: next.trim() }).catch(reportWriteError);
     }, NOTE_SAVE_DELAY_MS);
     pending.current = { text: next, timer };
   };

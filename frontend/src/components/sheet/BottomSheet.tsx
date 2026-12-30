@@ -8,6 +8,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { useBackLayer } from "@/utils/backLayer";
+import { useWide, WINDOW_WIDTH } from "@/utils/useWide";
 import { AppText } from "../AppText";
 
 const SLIDE_MS = 240;
@@ -15,7 +16,8 @@ const SLIDE_MS = 240;
 const SCRIM = [StyleSheet.absoluteFill, Platform.OS === "web" && ({ position: "fixed" } as unknown as ViewStyle)];
 
 // The window that slides up over the calendar: as tall as what's in it, never the whole screen. It is part of the
-// screen, not a system modal, so it can follow the keyboard and change what it shows without closing.
+// screen, not a system modal, so it can follow the keyboard and change what it shows without closing. On a computer it is a
+// window in the middle.
 export function BottomSheet({
   title,
   onClose,
@@ -37,6 +39,7 @@ export function BottomSheet({
   const { colors } = useTheme();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
+  const wide = useWide();
   const { height: keyboard } = useReanimatedKeyboardAnimation();
   const lift = useAnimatedStyle(() => ({ paddingBottom: Math.abs(keyboard.get()) }));
   // Above the keyboard the room for the navigation bar isn't needed.
@@ -59,13 +62,16 @@ export function BottomSheet({
       </Animated.View>
       <Animated.View
         pointerEvents="box-none"
-        style={[StyleSheet.absoluteFill, { justifyContent: "flex-end", paddingTop: insets.top + spacing.xl }, lift]}
+        style={[StyleSheet.absoluteFill, wide ? { alignItems: "center", justifyContent: "center", padding: spacing.lg } : { justifyContent: "flex-end", paddingTop: insets.top + spacing.xl }, lift]}
       >
         <Animated.View
-          entering={SlideInDown.duration(SLIDE_MS)}
-          exiting={SlideOutDown.duration(SLIDE_MS)}
+          entering={(wide ? FadeIn : SlideInDown).duration(SLIDE_MS)}
+          exiting={(wide ? FadeOut : SlideOutDown).duration(SLIDE_MS)}
           accessibilityViewIsModal
-          style={{ flexShrink: 1, backgroundColor: colors.surface, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, overflow: "hidden" }}
+          style={[
+            { flexShrink: 1, backgroundColor: colors.surface, overflow: "hidden" },
+            wide ? { width: "100%", maxWidth: WINDOW_WIDTH, borderRadius: radius.lg } : { borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
+          ]}
         >
           <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.sm }}>
             <View style={{ width: 40 }}>

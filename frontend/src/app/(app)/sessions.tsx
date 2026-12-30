@@ -5,7 +5,7 @@ import { ApiError, api } from "@/api/client";
 import { requestSync } from "@/data/sync";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
-import { radius, spacing } from "@/theme/tokens";
+import { COLUMN_WIDTH, radius, spacing } from "@/theme/tokens";
 import { formatLongDate, toLocalDate } from "@/utils/dates";
 import { useBottomSpace } from "@/utils/useBottomSpace";
 import { AppText } from "@/components/AppText";
@@ -210,7 +210,7 @@ function SessionsScreen() {
   const others = sessions?.filter((session) => !session.isCurrent).length ?? 0;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <View style={{ flex: 1, width: "100%", maxWidth: COLUMN_WIDTH, alignSelf: "center", backgroundColor: colors.background }}>
       <ScreenHeader title={t("sessions.title")} left="back" />
       {!sessions && !failure ? (
         // The first load can take up to a minute while a sleeping server wakes.

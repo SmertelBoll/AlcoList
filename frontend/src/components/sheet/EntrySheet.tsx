@@ -51,7 +51,7 @@ export function EntrySheet({
   draft: EntryDraft;
   onChange: (patch: Partial<EntryDraft>) => void;
   onPickDrink: () => void;
-  onBack: () => void;
+  onBack?: () => void;
   onClose: () => void;
   onDone: (date: string) => void;
 }) {

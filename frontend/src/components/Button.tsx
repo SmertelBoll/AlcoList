@@ -2,6 +2,7 @@ import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } fr
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { isHot } from "@/utils/useWide";
 import { AppText } from "./AppText";
 
 type Variant = "primary" | "secondary" | "danger" | "text";
@@ -15,10 +16,12 @@ type Props = {
   disabled?: boolean;
   // Looks inactive but still reacts, so pressing it can show what's missing (spec 2.7).
   muted?: boolean;
+  // For a button that switches something on and off.
+  selected?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-export function Button({ title, onPress, variant = "primary", icon, loading, disabled, muted, style }: Props) {
+export function Button({ title, onPress, variant = "primary", icon, loading, disabled, muted, selected, style }: Props) {
   const { colors } = useTheme();
 
   // Only the outlined variant has a border; filled buttons are a single shape.
@@ -41,14 +44,15 @@ export function Button({ title, onPress, variant = "primary", icon, loading, dis
       disabled={disabled || loading}
       accessibilityRole="button"
       accessibilityState={{ disabled: Boolean(disabled), busy: Boolean(loading) }}
+      aria-pressed={selected}
       needsOffscreenAlphaCompositing={dimmed && !dimPrimary}
-      style={({ pressed }) => [
+      style={(state) => [
         {
           minHeight: 48,
           borderRadius: radius.md,
           borderWidth: palette.border ? 1 : 0,
           borderColor: palette.border ?? undefined,
-          backgroundColor: pressed && !dimmed ? palette.pressed : bg,
+          backgroundColor: isHot(state) && !dimmed ? palette.pressed : selected ? colors.tonal : bg,
           paddingHorizontal: spacing.lg,
           alignItems: "center",
           justifyContent: "center",

@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, PixelRatio, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import Animated, { Keyframe } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/auth/AuthProvider";
-import { useDays, useDrinks } from "@/data/drinks";
+import { useDays, useDrinks, useSoberDays } from "@/data/drinks";
 import { useCollection } from "@/data/hooks";
 import { useRates } from "@/data/rates";
 import { periodStats, soberUntil } from "@/data/stats";
@@ -15,7 +15,9 @@ import { formatMoney } from "@/utils/money";
 import { periodContaining } from "@/utils/periods";
 import { useArrowKeys } from "@/utils/arrowKeys";
 import { useToday } from "@/utils/useToday";
+import { useWide } from "@/utils/useWide";
 import { formatVolume } from "@/utils/volume";
+import { CalendarDesk } from "@/components/CalendarDesk";
 import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { IconButton } from "@/components/IconButton";
@@ -51,6 +53,8 @@ export default function CalendarScreen() {
   const { openDay } = useSheet();
   const today = useToday();
   const days = useDays();
+  const soberDays = useSoberDays();
+  const wide = useWide();
   const { get: drinkOf } = useDrinks();
   const entries = useCollection("entries");
   const rates = useRates();
@@ -69,7 +73,10 @@ export default function CalendarScreen() {
   const shown = new Date(baseYear, baseMonth + page - MONTHS_BACK, 1, 12);
   const shownDate = toLocalDate(shown);
 
-  const stats = periodStats(entries, periodContaining("month", shownDate, firstDay), today, currency, rates);
+  const stats = periodStats(entries, periodContaining("month", shownDate, firstDay), today, currency, rates, soberDays);
+
+  // On a computer there is no list to scroll.
+  const move = useCallback((by: -1 | 1) => setPage((current) => Math.min(PAGES.length - 1, Math.max(0, current + by))), []);
 
   const goTo = (next: number) => {
     if (next < 0 || next >= PAGES.length) return;
@@ -91,7 +98,8 @@ export default function CalendarScreen() {
     return () => clearTimeout(timer);
   }, [turn]);
 
-  useArrowKeys((step) => goTo(page + step));
+  // The computer's calendar listens to them itself.
+  useArrowKeys((step) => !wide && goTo(page + step));
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!width) return;
@@ -112,12 +120,39 @@ export default function CalendarScreen() {
         firstDay={firstDay}
         today={today}
         soberUntil={sober}
+        soberDays={soberDays}
         days={days}
         drinkOf={drinkOf}
         onDay={openDay}
       />
     );
   };
+
+  const tiles = (
+    <View style={{ flexDirection: "row", gap: spacing.sm }}>
+      <StatTile label={t("stats.daysDrank")} value={`${stats.drankDays}`} detail={`/ ${stats.knownDays}`} />
+      <StatTile label={t("entry.volume")} value={formatVolume(stats.volume, lang, t)} />
+      <StatTile label={t("stats.spent")} value={formatMoney(Math.round(stats.spent / 100) * 100, currency, lang)} />
+    </View>
+  );
+
+  if (wide) {
+    return (
+      <CalendarDesk
+        year={shown.getFullYear()}
+        month={shown.getMonth()}
+        firstDay={firstDay}
+        today={today}
+        soberUntil={sober}
+        soberDays={soberDays}
+        days={days}
+        drinkOf={drinkOf}
+        tiles={tiles}
+        onMove={move}
+        onToday={() => setPage(MONTHS_BACK)}
+      />
+    );
+  }
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ flexGrow: 1, maxHeight: MAX_SCREEN_HEIGHT, paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: spacing.md }}>
@@ -183,11 +218,7 @@ export default function CalendarScreen() {
         </View>
       </View>
 
-      <View style={{ flexDirection: "row", gap: spacing.sm }}>
-        <StatTile label={t("stats.daysDrank")} value={`${stats.drankDays}`} detail={`/ ${stats.knownDays}`} />
-        <StatTile label={t("entry.volume")} value={formatVolume(stats.volume, lang, t)} />
-        <StatTile label={t("stats.spent")} value={formatMoney(Math.round(stats.spent / 100) * 100, currency, lang)} />
-      </View>
+      {tiles}
     </ScrollView>
   );
 }

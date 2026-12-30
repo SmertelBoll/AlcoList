@@ -40,7 +40,8 @@ export type Entry = Base & {
   clientCreatedAt: string;
 };
 
-export type DayNote = Base & { date: string; text: string };
+// A day's note, and whether it was marked as a day without alcohol.
+export type DayNote = Base & { date: string; text: string; sober?: boolean };
 
 export type EntityMap = {
   drinks: Drink;

@@ -7,11 +7,12 @@ import { useTheme } from "@/theme/ThemeProvider";
 import { COLUMN_WIDTH, radius, spacing } from "@/theme/tokens";
 import { useBackLayer } from "@/utils/backLayer";
 import { paintTop } from "@/utils/page";
+import { useWide, WINDOW_WIDTH } from "@/utils/useWide";
 import { AppText } from "./AppText";
 import { Deferred, Skeleton } from "./Skeleton";
 
 // A full-screen picker window (lists, icons, colors, calendar) with the same header shape as ScreenHeader.
-// It opens at once; what's inside is drawn right after (long lists, all icons), grey outlines until then.
+// On a computer it is a window in the middle. It opens at once; what's inside is drawn right after (long lists, all icons), grey outlines until then.
 export function FullScreenModal({
   visible,
   title,
@@ -27,12 +28,20 @@ export function FullScreenModal({
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   useBackLayer(onClose, visible);
-  useEffect(() => (visible ? paintTop(colors.surface) : undefined), [visible, colors.surface]);
+  const wide = useWide();
+  useEffect(() => (visible && !wide ? paintTop(colors.surface) : undefined), [visible, wide, colors.surface]);
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <View style={{ flex: 1, backgroundColor: colors.background }}>
-        <View style={{ flex: 1, width: "100%", maxWidth: COLUMN_WIDTH, alignSelf: "center" }}>
+    <Modal visible={visible} animationType={wide ? "fade" : "slide"} transparent={wide} onRequestClose={onClose} statusBarTranslucent>
+      <View style={wide ? { flex: 1, padding: spacing.lg, alignItems: "center", justifyContent: "center" } : { flex: 1, backgroundColor: colors.background, alignItems: "center" }}>
+        {wide && <Pressable onPress={onClose} tabIndex={-1} accessibilityLabel={t("common.close")} style={{ position: "absolute", inset: 0, backgroundColor: colors.scrim }} />}
+        <View
+          style={
+            wide
+              ? { width: "100%", maxWidth: WINDOW_WIDTH, height: "100%", maxHeight: 720, borderRadius: radius.lg, overflow: "hidden", backgroundColor: colors.background }
+              : { flex: 1, width: "100%", maxWidth: COLUMN_WIDTH }
+          }
+        >
         <View
           style={{
             flexDirection: "row",

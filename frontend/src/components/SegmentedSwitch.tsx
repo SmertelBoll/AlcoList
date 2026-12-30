@@ -11,9 +11,12 @@ export function SegmentedSwitch<T extends string>({
   value,
   onChange,
   compact,
+  onPage,
 }: {
   // Lower, for headers that need the room.
   compact?: boolean;
+  // Stands on the page itself, not on a card or a header.
+  onPage?: boolean;
   options: Option<T>[];
   value: T;
   onChange: (value: T) => void;
@@ -22,7 +25,7 @@ export function SegmentedSwitch<T extends string>({
   return (
     <View
       accessibilityRole="tablist"
-      style={{ flexDirection: "row", backgroundColor: colors.background, borderRadius: radius.md, padding: spacing.xs }}
+      style={{ flexDirection: "row", backgroundColor: onPage ? colors.surface : colors.background, borderRadius: radius.md, padding: spacing.xs }}
     >
       {options.map((option) => {
         const active = option.value === value;

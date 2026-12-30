@@ -28,6 +28,8 @@ export const entitySchemas = {
   dayNotes: z.object({
     date: localDate,
     text: z.string().max(1000).default(""),
+    // Left as it is when missing: an app opened before this field existed doesn't send it.
+    sober: z.boolean().optional(),
   }),
 };
 

@@ -52,6 +52,18 @@ describe("sync", () => {
     assert.equal((await pull(changes.cursor)).changes.length, 0);
   });
 
+  it("keeps a day's \"didn't drink\" when an older app saves only its note", async () => {
+    const id = `sober-${n}`;
+    const day = (data) => push([upsert("dayNotes", id, { date: "2026-09-25", ...data })]);
+    const saved = async () => (await pull()).changes.find((change) => change.id === id).data;
+    await day({ text: "", sober: true });
+    assert.equal((await saved()).sober, true);
+    await day({ text: "Tea" });
+    assert.deepEqual([(await saved()).sober, (await saved()).text], [true, "Tea"]);
+    await day({ text: "Tea", sober: false });
+    assert.equal((await saved()).sober, false);
+  });
+
   it("rejects bad records without stopping the rest", async () => {
     const res = await push([
       upsert("entries", `a${n}`, entry({ volume: 0 })),

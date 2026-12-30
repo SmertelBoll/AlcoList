@@ -105,12 +105,20 @@ export const saveDrink = (drink: Drink) => saveEntity("drinks", drink);
 // uses it: another phone may have one that hasn't arrived yet.
 export const removeDrink = (drink: Drink) => saveEntity("drinks", { ...drink, hidden: true });
 
-// One note per day and user: the id is made of both, so two phones write the same record. An emptied note is saved as
-// empty text, not deleted: the server doesn't let a deleted id come back.
-export const saveDayNote = (userId: string, date: string, text: string) =>
-  saveEntity("dayNotes", { id: `note-${userId}-${date}`, date, text });
+// One record per day and user: the id is made of both, so two phones write the same one. An emptied one is saved as
+// empty, not deleted: the server doesn't let a deleted id come back.
+export const saveDayNote = (userId: string, date: string, patch: { text?: string; sober?: boolean }) => {
+  const saved = getSnapshot("dayNotes").find((note) => note.date === date);
+  return saveEntity("dayNotes", { id: `note-${userId}-${date}`, date, text: patch.text ?? saved?.text ?? "", sober: patch.sober ?? saved?.sober ?? false });
+};
 
 export const useDayNote = (date: string) => {
   const notes = useCollection("dayNotes");
   return useMemo(() => notes.find((note) => note.date === date)?.text ?? "", [notes, date]);
+};
+
+// Days marked with "Didn't drink".
+export const useSoberDays = (): Set<string> => {
+  const notes = useCollection("dayNotes");
+  return useMemo(() => new Set(notes.filter((note) => note.sober).map((note) => note.date)), [notes]);
 };

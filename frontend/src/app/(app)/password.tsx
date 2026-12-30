@@ -8,9 +8,10 @@ import { useAuth } from "@/auth/AuthProvider";
 import { offerToUpdateSavedLogin } from "@/auth/passwordManager";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
-import { spacing } from "@/theme/tokens";
+import { COLUMN_WIDTH, spacing } from "@/theme/tokens";
 import { KEYBOARD_GAP } from "@/utils/keyboard";
 import { useBottomSpace } from "@/utils/useBottomSpace";
+import { useWide } from "@/utils/useWide";
 import { AppText } from "@/components/AppText";
 import { BottomActionButton } from "@/components/BottomActionButton";
 import { Form } from "@/components/Form";
@@ -29,6 +30,7 @@ function PasswordScreen() {
   const { user, acceptUser } = useAuth();
   const toast = useToast();
   const bottomSpace = useBottomSpace();
+  const wide = useWide();
   const hasPassword = user?.hasPassword !== false;
 
   const [current, setCurrent] = useState("");
@@ -70,8 +72,8 @@ function PasswordScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScreenHeader title={t(hasPassword ? "password.title" : "password.setTitle")} left="back" />
+    <View style={{ flex: 1, width: "100%", maxWidth: COLUMN_WIDTH, alignSelf: "center", backgroundColor: colors.background }}>
+      <ScreenHeader title={t(hasPassword ? "password.title" : "password.setTitle")} left="back" action={{ title: t("common.save"), onPress: save, loading: saving }} />
       <KeyboardAwareScrollView
         bottomOffset={KEYBOARD_GAP}
         keyboardShouldPersistTaps="handled"
@@ -130,7 +132,7 @@ function PasswordScreen() {
         />
         </Form>
       </KeyboardAwareScrollView>
-      <BottomActionButton title={t("common.save")} onPress={save} loading={saving} />
+      {!wide && <BottomActionButton title={t("common.save")} onPress={save} loading={saving} />}
     </View>
   );
 }

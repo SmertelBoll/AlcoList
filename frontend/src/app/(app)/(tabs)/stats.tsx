@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useAuth } from "@/auth/AuthProvider";
-import { useDrinks } from "@/data/drinks";
+import { useDrinks, useSoberDays } from "@/data/drinks";
 import { useCollection } from "@/data/hooks";
 import { useRates } from "@/data/rates";
 import { daysSinceLast, periodStats, volumeBuckets, type Bucket } from "@/data/stats";
@@ -13,9 +13,11 @@ import { formatMoney } from "@/utils/money";
 import { currentPeriod, formatPeriod, isLatestPeriod, shiftPeriod, type PeriodRange } from "@/utils/periods";
 import { useKeptScroll } from "@/utils/useKeptScroll";
 import { useToday } from "@/utils/useToday";
+import { usePagePadding, useRoomy, useWide } from "@/utils/useWide";
 import { formatVolume } from "@/utils/volume";
 import { AppText } from "@/components/AppText";
 import { RangeModal } from "@/components/CalendarModal";
+import { Columns } from "@/components/Columns";
 import { DrinkIcon, EmptyGlass } from "@/components/DrinkIcon";
 import { IconButton } from "@/components/IconButton";
 import { ScreenHeader } from "@/components/ScreenHeader";
@@ -36,6 +38,10 @@ export default function StatsScreen() {
   const entries = useCollection("entries");
   const drinks = useDrinks();
   const rates = useRates();
+  const soberDays = useSoberDays();
+  const wide = useWide();
+  const roomy = useRoomy();
+  const padding = usePagePadding();
   const firstDay = user?.settings.firstDayOfWeek ?? 1;
   const currency = user?.baseCurrency ?? "USD";
 
@@ -61,7 +67,7 @@ export default function StatsScreen() {
     return { kind: "custom", start: first, end: today };
   }, [span, moved, firstDay, entries, today]);
 
-  const stats = useMemo(() => periodStats(entries, range, today, currency, rates), [entries, range, today, currency, rates]);
+  const stats = useMemo(() => periodStats(entries, range, today, currency, rates, soberDays), [entries, range, today, currency, rates, soberDays]);
   const buckets = useMemo(() => volumeBuckets(entries, range), [entries, range]);
   const since = useMemo(() => daysSinceLast(entries, today), [entries, today]);
   const money = (minor: number) => formatMoney(Math.round(minor / 100) * 100, currency, lang);
@@ -93,126 +99,168 @@ export default function StatsScreen() {
 
   const topVolume = stats.drinks[0]?.volume ?? 0;
 
+  const gap = wide ? spacing.md : spacing.sm;
+  const spanSwitch = (
+    <SegmentedSwitch
+      compact
+      onPage={wide}
+      options={SPANS.map((value) => ({ value, label: t(value === "all" ? "stats.all" : `periods.${value}`) }))}
+      value={span}
+      onChange={(next) => show(null, next)}
+    />
+  );
+  const rangeButton = <IconButton icon="calendar-range" label={t("periods.custom")} active={span === "custom"} onPress={() => setChoosing(true)} />;
+  const periodRow = (
+    <PeriodRow
+      title={capitalize(formatPeriod(range, lang))}
+      single={span === "all"}
+      onPrevious={() => show(shiftPeriod(range, -1, firstDay))}
+      onNext={isLatestPeriod(range) ? null : () => show(shiftPeriod(range, 1, firstDay))}
+    />
+  );
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScreenHeader title={t("nav.stats")} left="none">
-        <View style={{ paddingHorizontal: spacing.md, gap: spacing.xs }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
-            <View style={{ flex: 1 }}>
-              <SegmentedSwitch
-                compact
-                options={SPANS.map((value) => ({ value, label: t(value === "all" ? "stats.all" : `periods.${value}`) }))}
-                value={span}
-                onChange={(next) => show(null, next)}
-              />
+      {roomy ? (
+        // Everything in the title's row.
+        <ScreenHeader
+          title={t("nav.stats")}
+          left="none"
+          right={
+            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, marginRight: spacing.sm }}>
+              <View style={{ width: 290 }}>{periodRow}</View>
+              <View style={{ width: 340 }}>{spanSwitch}</View>
+              {rangeButton}
             </View>
-            <IconButton icon="calendar-range" label={t("periods.custom")} active={span === "custom"} onPress={() => setChoosing(true)} />
-          </View>
-          <PeriodRow
-            title={capitalize(formatPeriod(range, lang))}
-            single={span === "all"}
-            onPrevious={() => show(shiftPeriod(range, -1, firstDay))}
-            onNext={isLatestPeriod(range) ? null : () => show(shiftPeriod(range, 1, firstDay))}
-          />
-        </View>
-      </ScreenHeader>
-
-      <ScrollView {...scrollProps} contentContainerStyle={{ minHeight, padding: spacing.md, gap: spacing.sm, paddingBottom: spacing.lg }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.lg, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface }}>
-          <ShareRing share={stats.share} label={t("stats.daysDrank")} />
-          <View style={{ flex: 1, gap: spacing.md }}>
-            <View>
-              <AppText variant="caption" secondary>
-                {t("stats.daysDrank")}
-              </AppText>
-              <AppText variant="title">
-                {stats.drankDays}
-                <AppText secondary>{` / ${stats.knownDays}`}</AppText>
-              </AppText>
+          }
+        />
+      ) : (
+        <ScreenHeader title={t("nav.stats")} left="none">
+          <View style={{ paddingHorizontal: padding, gap: spacing.xs }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+              <View style={{ flex: 1 }}>{spanSwitch}</View>
+              {rangeButton}
             </View>
-            <View>
-              <AppText variant="caption" secondary>
-                {t("stats.soberDays")}
-              </AppText>
-              <AppText variant="title">{stats.soberDays}</AppText>
-            </View>
+            {periodRow}
           </View>
-        </View>
+        </ScreenHeader>
+      )}
 
-        <View style={{ flexDirection: "row", gap: spacing.sm }}>
-          <StatTile label={t("entry.volume")} value={formatVolume(stats.volume, lang, t)} />
-          <StatTile label={t("stats.pure")} value={formatVolume(stats.pureAlcohol, lang, t)} />
-          <StatTile label={t("stats.spent")} value={money(stats.spent)} />
-        </View>
-        <View style={{ flexDirection: "row", gap: spacing.sm }}>
-          <StatTile label={t("stats.longest")} value={String(stats.longestSober)} />
-          <StatTile label={t("stats.since")} value={since === null ? "—" : String(since)} />
-        </View>
-
-        {/* The charts stay for a period without drinks too: the page looks the same and keeps its place. */}
-        <ChartCard title={t("entry.volume")}>
-          <Bars
-            key={`${range.kind}-${range.start}-${range.end}`}
-            format={(value, top) => formatVolume(value, lang, t, top)}
-            items={buckets.map((bucket, index) => ({ key: bucket.key, value: bucket.volume, text: formatVolume(bucket.volume, lang, t), ...bucketNames(bucket, index) }))}
-          />
-        </ChartCard>
-
-        {span !== "week" && (
-          <ChartCard title={t("stats.weekdays")}>
-            <Bars
-              key={`${range.kind}-${range.start}-${range.end}`}
-              format={(value) => `${value}%`}
-              items={weekdayShort.map((name, index) => {
-                const { drank, known } = stats.weekdays[(firstDay + index) % 7];
-                const share = known ? Math.round((drank / known) * 100) : 0;
-                return { key: name, axis: name, value: share, title: `${name}, ${drank} / ${known}`, text: `${share}%` };
-              })}
-            />
-          </ChartCard>
-        )}
-
-        {/* The last card takes whatever height is held for the scroll position. */}
-        {stats.drinks.length === 0 ? (
-          <View style={{ flexGrow: 1, alignItems: "center", gap: spacing.md, padding: spacing.lg, borderRadius: radius.md, backgroundColor: colors.surface }}>
-            <EmptyGlass size={72} />
-            <AppText secondary style={{ textAlign: "center" }}>
-              {t("stats.empty")}
-            </AppText>
-          </View>
-        ) : (
-          <ChartCard grow title={t("stats.drinks")}>
-            {stats.drinks.map((total) => {
-              const drink = drinks.get(total.drinkId);
-              return (
-                <View key={total.drinkId} accessible style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                  <DrinkIcon look={drink.look} size={44} />
-                  <View style={{ flex: 1, gap: 6 }}>
-                    <View style={{ flexDirection: "row", alignItems: "baseline", gap: spacing.sm }}>
-                      <AppText numberOfLines={1} style={{ flexShrink: 1 }}>
-                        {drink.name}
-                      </AppText>
-                      <AppText variant="caption" secondary style={{ flex: 1 }}>
-                        ×{total.count}
-                      </AppText>
-                      <AppText variant="label">{formatVolume(total.volume, lang, t)}</AppText>
-                    </View>
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
-                      <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.tonal }}>
-                        <View style={{ width: `${Math.max(2, (total.volume / topVolume) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: colors.chart }} />
-                      </View>
-                      {total.spent > 0 && (
-                        <AppText variant="caption" secondary>
-                          {money(total.spent)}
-                        </AppText>
-                      )}
-                    </View>
-                  </View>
+      <ScrollView {...scrollProps} contentContainerStyle={{ minHeight, padding, paddingTop: wide ? spacing.sm : padding, gap, paddingBottom: spacing.lg }}>
+        <Columns
+          gap={gap}
+          stretch
+          left={
+            <View style={{ flexDirection: "row", alignItems: "center", flexGrow: wide ? 1 : 0, gap: spacing.lg, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface }}>
+              <ShareRing share={stats.share} label={t("stats.daysDrank")} />
+              <View style={{ flex: 1, gap: spacing.md }}>
+                <View>
+                  <AppText variant="caption" secondary>
+                    {t("stats.daysDrank")}
+                  </AppText>
+                  <AppText variant="title">
+                    {stats.drankDays}
+                    <AppText secondary>{` / ${stats.knownDays}`}</AppText>
+                  </AppText>
                 </View>
-              );
-            })}
-          </ChartCard>
-        )}
+                <View>
+                  <AppText variant="caption" secondary>
+                    {t("stats.soberDays")}
+                  </AppText>
+                  <AppText variant="title">{stats.soberDays}</AppText>
+                </View>
+              </View>
+            </View>
+          }
+          right={
+            <>
+              <View style={{ flexDirection: "row", flexGrow: 1, gap }}>
+                <StatTile label={t("entry.volume")} value={formatVolume(stats.volume, lang, t)} />
+                <StatTile label={t("stats.pure")} value={formatVolume(stats.pureAlcohol, lang, t)} />
+                <StatTile label={t("stats.spent")} value={money(stats.spent)} />
+              </View>
+              <View style={{ flexDirection: "row", flexGrow: 1, gap }}>
+                <StatTile label={t("stats.longest")} value={String(stats.longestSober)} />
+                <StatTile label={t("stats.since")} value={since === null ? "—" : String(since)} />
+              </View>
+            </>
+          }
+        />
+
+        <Columns
+          gap={gap}
+          left={
+            <>
+              {/* The charts stay for a period without drinks too: the page looks the same and keeps its place. */}
+              <ChartCard title={t("entry.volume")}>
+                <Bars
+                  key={`${range.kind}-${range.start}-${range.end}`}
+                  format={(value, top) => formatVolume(value, lang, t, top)}
+                  items={buckets.map((bucket, index) => ({ key: bucket.key, value: bucket.volume, text: formatVolume(bucket.volume, lang, t), ...bucketNames(bucket, index) }))}
+                />
+              </ChartCard>
+
+              {span !== "week" && (
+                <ChartCard title={t("stats.weekdays")}>
+                  <Bars
+                    key={`${range.kind}-${range.start}-${range.end}`}
+                    format={(value) => `${value}%`}
+                    items={weekdayShort.map((name, index) => {
+                      const { drank, known } = stats.weekdays[(firstDay + index) % 7];
+                      const share = known ? Math.round((drank / known) * 100) : 0;
+                      return { key: name, axis: name, value: share, title: `${name}, ${drank} / ${known}`, text: `${share}%` };
+                    })}
+                  />
+                </ChartCard>
+              )}
+            </>
+          }
+          right={
+            <>
+              {/* The last card takes whatever height is held for the scroll position. */}
+              {stats.drinks.length === 0 ? (
+                <View style={{ flexGrow: 1, alignItems: "center", gap: spacing.md, padding: spacing.lg, borderRadius: radius.md, backgroundColor: colors.surface }}>
+                  <EmptyGlass size={72} />
+                  <AppText secondary style={{ textAlign: "center" }}>
+                    {t("stats.empty")}
+                  </AppText>
+                </View>
+              ) : (
+                <ChartCard grow title={t("stats.drinks")}>
+                  {stats.drinks.map((total) => {
+                    const drink = drinks.get(total.drinkId);
+                    return (
+                      <View key={total.drinkId} accessible style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                        <DrinkIcon look={drink.look} size={44} />
+                        <View style={{ flex: 1, gap: 6 }}>
+                          <View style={{ flexDirection: "row", alignItems: "baseline", gap: spacing.sm }}>
+                            <AppText numberOfLines={1} style={{ flexShrink: 1 }}>
+                              {drink.name}
+                            </AppText>
+                            <AppText variant="caption" secondary style={{ flex: 1 }}>
+                              ×{total.count}
+                            </AppText>
+                            <AppText variant="label">{formatVolume(total.volume, lang, t)}</AppText>
+                          </View>
+                          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+                            <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: colors.tonal }}>
+                              <View style={{ width: `${Math.max(2, (total.volume / topVolume) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: colors.chart }} />
+                            </View>
+                            {total.spent > 0 && (
+                              <AppText variant="caption" secondary>
+                                {money(total.spent)}
+                              </AppText>
+                            )}
+                          </View>
+                        </View>
+                      </View>
+                    );
+                  })}
+                </ChartCard>
+              )}
+            </>
+          }
+        />
       </ScrollView>
 
       {choosing && (

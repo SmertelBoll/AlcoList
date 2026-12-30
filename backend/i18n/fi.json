@@ -362,6 +362,7 @@
   "drink.mix": "Sekoitus",
   "drink.unknown": "Tuntematon juoma",
   "day.addDrink": "Lisää juoma",
+  "day.sober": "En juonut",
   "day.note": "Lisää muistiinpano",
   "entry.ml": "ml",
   "entry.volume": "Määrä",
