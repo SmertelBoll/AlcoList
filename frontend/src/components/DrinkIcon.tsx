@@ -121,7 +121,7 @@ function GlassDrawing({ glass, color, garnish, level, clipId, stroke }: { glass:
         <ClipPath id={clipId}>
           <Path d={glass.bowl} />
         </ClipPath>
-        <ClipPath id={`${clipId}l`}>
+        <ClipPath id={`${clipId}-l`}>
           <Rect x={0} y={surface} width={WIDTH} height={glass.bottom - surface} />
         </ClipPath>
       </Defs>
@@ -131,7 +131,7 @@ function GlassDrawing({ glass, color, garnish, level, clipId, stroke }: { glass:
       </G>
       {glass.details && <Path d={glass.details} fill="none" stroke={stroke} strokeWidth={1.2} opacity={0.6} strokeLinecap="round" />}
       <Path d={glass.stem ? `${glass.bowl}${glass.stem}` : glass.bowl} fill="none" stroke={stroke} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-      {onTop(garnish, stroke, `${clipId}l`)}
+      {onTop(garnish, stroke, `${clipId}-l`)}
     </>
   );
 }
@@ -141,13 +141,13 @@ function MixDrawing({ level, clipId, stroke }: { level: Level; clipId: string; s
   return (
     <>
       <G transform="translate(-1 25) scale(0.54)">
-        <GlassDrawing glass={GLASSES.martini} color="#1FD6A8" level={level} clipId={`${clipId}a`} stroke={stroke} />
+        <GlassDrawing glass={GLASSES.martini} color="#1FD6A8" level={level} clipId={`${clipId}-a`} stroke={stroke} />
       </G>
       <G transform="translate(5 14) scale(0.74)">
-        <GlassDrawing glass={GLASSES.wine} color="#A3123A" level={level} clipId={`${clipId}b`} stroke={stroke} />
+        <GlassDrawing glass={GLASSES.wine} color="#A3123A" level={level} clipId={`${clipId}-b`} stroke={stroke} />
       </G>
       <G transform="translate(15.5 7) scale(0.84)">
-        <GlassDrawing glass={GLASSES.pint} color="#FFC53D" garnish="foam" level={level} clipId={`${clipId}c`} stroke={stroke} />
+        <GlassDrawing glass={GLASSES.pint} color="#FFC53D" garnish="foam" level={level} clipId={`${clipId}-c`} stroke={stroke} />
       </G>
     </>
   );
@@ -186,7 +186,8 @@ function PhotoImage({ id, size }: { id: string; size: number }) {
 // size: the icon's height; its width follows (48 : 56).
 export const DrinkIcon = memo(function DrinkIcon({ look, level = 3, size = 56 }: { look: DrinkLook; level?: Level; size?: number }) {
   const { colors } = useTheme();
-  // The id ends up in url(#...), where React's own characters around it aren't allowed.
+  // The id ends up in url(#...), where React's own characters around it aren't allowed. Whatever is added to it goes
+  // after a dash: React counts in letters too, so "1" + "l" would be the id of another icon, and take its shape.
   const clipId = `g${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const width = (size * WIDTH) / HEIGHT;
 
