@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, PixelRatio, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { FlatList, PixelRatio, Pressable, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import Animated, { Keyframe } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/auth/AuthProvider";
@@ -22,12 +23,13 @@ import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { IconButton } from "@/components/IconButton";
 import { LogoText } from "@/components/Logo";
+import { MonthModal, monthIndex } from "@/components/MonthModal";
 import { MIN_MONTH_HEIGHT, MonthPage } from "@/components/MonthPage";
 import { useSheet } from "@/components/sheet/SheetProvider";
 import { StatTile } from "@/components/stats/StatTile";
 
-// Months the calendar can be swiped to: ten years back and one ahead.
-const MONTHS_BACK = 120;
+// Months the calendar can be swiped to: fifty years back and one ahead.
+const MONTHS_BACK = 600;
 const PAGES = Array.from({ length: MONTHS_BACK + 13 }, (_, index) => index);
 
 // On a tall window the calendar stops growing here.
@@ -62,7 +64,8 @@ export default function CalendarScreen() {
   const list = useRef<FlatList<number>>(null);
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const [page, setPage] = useState(MONTHS_BACK);
-  // "Today" was pressed: how many times, and the month it was pressed on while that one slides away.
+  // Jumps to a month ("Today", the window with months): how many there were, and the month left while that one slides away.
+  const [choosing, setChoosing] = useState(false);
   const [turn, setTurn] = useState<{ count: number; left: number | null; from: 1 | -1 }>({ count: 0, left: null, from: 1 });
 
   const firstDay = user?.settings.firstDayOfWeek ?? 1;
@@ -84,12 +87,13 @@ export default function CalendarScreen() {
     setPage(next);
   };
 
-  // One page is turned, however far this month is: a new list that starts at it slides in, and the month that was open
+  // One page is turned, however far the month is: a new list that starts at it slides in, and the month that was open
   // slides out. Scrolling the old list there fails while a swipe is still settling: the swipe wins and leaves the calendar
   // on some month on the way.
-  const goToToday = () => {
-    setTurn({ count: turn.count + 1, left: page, from: page < MONTHS_BACK ? 1 : -1 });
-    setPage(MONTHS_BACK);
+  const jumpTo = (next: number) => {
+    if (next === page) return;
+    if (!wide) setTurn({ count: turn.count + 1, left: page, from: page < next ? 1 : -1 });
+    setPage(next);
   };
 
   useEffect(() => {
@@ -136,21 +140,31 @@ export default function CalendarScreen() {
     </View>
   );
 
+  // The page of month 0, counted as the window with months does.
+  const pageZero = monthIndex(baseYear, baseMonth) - MONTHS_BACK;
+  const monthWindow = choosing && (
+    <MonthModal value={pageZero + page} first={pageZero} last={pageZero + PAGES.length - 1} onClose={() => setChoosing(false)} onChange={(month) => jumpTo(month - pageZero)} />
+  );
+
   if (wide) {
     return (
-      <CalendarDesk
-        year={shown.getFullYear()}
-        month={shown.getMonth()}
-        firstDay={firstDay}
-        today={today}
-        soberUntil={sober}
-        soberDays={soberDays}
-        days={days}
-        drinkOf={drinkOf}
-        tiles={tiles}
-        onMove={move}
-        onToday={() => setPage(MONTHS_BACK)}
-      />
+      <>
+        <CalendarDesk
+          year={shown.getFullYear()}
+          month={shown.getMonth()}
+          firstDay={firstDay}
+          today={today}
+          soberUntil={sober}
+          soberDays={soberDays}
+          days={days}
+          drinkOf={drinkOf}
+          tiles={tiles}
+          onMove={move}
+          onToday={() => jumpTo(MONTHS_BACK)}
+          onPickMonth={() => setChoosing(true)}
+        />
+        {monthWindow}
+      </>
     );
   }
 
@@ -158,17 +172,28 @@ export default function CalendarScreen() {
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ flexGrow: 1, maxHeight: MAX_SCREEN_HEIGHT, paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: spacing.md }}>
       <View style={{ height: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <LogoText size={22} />
-        {page !== MONTHS_BACK && <Button title={t("dates.today")} variant="secondary" onPress={goToToday} style={{ minHeight: 40 }} />}
+        {page !== MONTHS_BACK && <Button title={t("dates.today")} variant="secondary" onPress={() => jumpTo(MONTHS_BACK)} style={{ minHeight: 40 }} />}
       </View>
 
       {/* Takes the height the rest leaves, so the whole screen fits without scrolling. */}
       <View style={{ flexGrow: 1, backgroundColor: colors.surface, borderRadius: radius.lg, paddingVertical: spacing.md, gap: spacing.sm }}>
         <View style={{ flexDirection: "row", alignItems: "center", paddingLeft: spacing.lg, paddingRight: spacing.md, gap: spacing.sm }}>
-          <View style={{ flex: 1, flexDirection: "row", alignItems: "baseline", gap: spacing.sm }}>
-            <AppText variant="title" accessibilityRole="header" style={{ fontSize: 26 }}>
-              {formatMonthName(shown.getFullYear(), shown.getMonth(), lang)}
-            </AppText>
-            <AppText secondary>{shown.getFullYear()}</AppText>
+          <View style={{ flex: 1, flexDirection: "row" }}>
+            <Pressable
+              onPress={() => setChoosing(true)}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t("dates.pickMonth")}
+              style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: spacing.xs, opacity: pressed ? 0.6 : 1 })}
+            >
+              <View style={{ flexDirection: "row", alignItems: "baseline", gap: spacing.sm }}>
+                <AppText variant="title" accessibilityRole="header" style={{ fontSize: 26 }}>
+                  {formatMonthName(shown.getFullYear(), shown.getMonth(), lang)}
+                </AppText>
+                <AppText secondary>{shown.getFullYear()}</AppText>
+              </View>
+              <MaterialCommunityIcons name="chevron-down" size={20} color={colors.textSecondary} />
+            </Pressable>
           </View>
           <IconButton icon="chevron-left" label={t("dates.previousMonth")} plain onPress={() => goTo(page - 1)} />
           <IconButton icon="chevron-right" label={t("dates.nextMonth")} plain onPress={() => goTo(page + 1)} />
@@ -219,6 +244,7 @@ export default function CalendarScreen() {
       </View>
 
       {tiles}
+      {monthWindow}
     </ScrollView>
   );
 }

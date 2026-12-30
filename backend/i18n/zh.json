@@ -96,6 +96,7 @@
   "amount.invalid": "请输入有效金额",
   "dates.today": "今天",
   "dates.pick": "选择日期",
+  "dates.pickMonth": "选择年月",
   "dates.previousMonth": "上个月",
   "dates.nextMonth": "下个月",
   "icons.more": "全部图标",

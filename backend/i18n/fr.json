@@ -100,6 +100,7 @@
   "amount.invalid": "Saisissez un montant valide",
   "dates.today": "Aujourd'hui",
   "dates.pick": "Choisir une date",
+  "dates.pickMonth": "Choisir le mois et l'année",
   "dates.previousMonth": "Mois précédent",
   "dates.nextMonth": "Mois suivant",
   "icons.more": "Toutes les icônes",

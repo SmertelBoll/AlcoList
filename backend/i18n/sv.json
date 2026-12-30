@@ -98,6 +98,7 @@
   "amount.invalid": "Ange ett giltigt belopp",
   "dates.today": "I dag",
   "dates.pick": "Välj datum",
+  "dates.pickMonth": "Välj månad och år",
   "dates.previousMonth": "Föregående månad",
   "dates.nextMonth": "Nästa månad",
   "icons.more": "Alla ikoner",

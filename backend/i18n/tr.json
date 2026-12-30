@@ -98,6 +98,7 @@
   "amount.invalid": "Geçerli bir tutar girin",
   "dates.today": "Bugün",
   "dates.pick": "Tarih seç",
+  "dates.pickMonth": "Ay ve yıl seç",
   "dates.previousMonth": "Önceki ay",
   "dates.nextMonth": "Sonraki ay",
   "icons.more": "Tüm simgeler",

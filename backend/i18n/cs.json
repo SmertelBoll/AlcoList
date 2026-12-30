@@ -102,6 +102,7 @@
   "amount.invalid": "Zadejte platnou částku",
   "dates.today": "Dnes",
   "dates.pick": "Vybrat datum",
+  "dates.pickMonth": "Vybrat měsíc a rok",
   "dates.previousMonth": "Předchozí měsíc",
   "dates.nextMonth": "Další měsíc",
   "icons.more": "Všechny ikony",

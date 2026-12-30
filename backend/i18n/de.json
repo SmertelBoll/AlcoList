@@ -98,6 +98,7 @@
   "amount.invalid": "Gib einen gültigen Betrag ein",
   "dates.today": "Heute",
   "dates.pick": "Datum wählen",
+  "dates.pickMonth": "Monat und Jahr wählen",
   "dates.previousMonth": "Vorheriger Monat",
   "dates.nextMonth": "Nächster Monat",
   "icons.more": "Alle Symbole",

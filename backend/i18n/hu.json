@@ -98,6 +98,7 @@
   "amount.invalid": "Adj meg érvényes összeget",
   "dates.today": "Ma",
   "dates.pick": "Dátum választása",
+  "dates.pickMonth": "Hónap és év kiválasztása",
   "dates.previousMonth": "Előző hónap",
   "dates.nextMonth": "Következő hónap",
   "icons.more": "Összes ikon",

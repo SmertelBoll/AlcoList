@@ -98,6 +98,7 @@
   "amount.invalid": "Voer een geldig bedrag in",
   "dates.today": "Vandaag",
   "dates.pick": "Kies een datum",
+  "dates.pickMonth": "Kies maand en jaar",
   "dates.previousMonth": "Vorige maand",
   "dates.nextMonth": "Volgende maand",
   "icons.more": "Alle pictogrammen",

@@ -98,6 +98,7 @@
   "amount.invalid": "Indtast et gyldigt beløb",
   "dates.today": "I dag",
   "dates.pick": "Vælg en dato",
+  "dates.pickMonth": "Vælg måned og år",
   "dates.previousMonth": "Forrige måned",
   "dates.nextMonth": "Næste måned",
   "icons.more": "Alle ikoner",

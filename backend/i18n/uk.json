@@ -102,6 +102,7 @@
   "amount.invalid": "Введіть правильну суму",
   "dates.today": "Сьогодні",
   "dates.pick": "Оберіть дату",
+  "dates.pickMonth": "Вибрати місяць і рік",
   "dates.previousMonth": "Попередній місяць",
   "dates.nextMonth": "Наступний місяць",
   "icons.more": "Усі іконки",

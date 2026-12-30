@@ -7,12 +7,14 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
 import { paintTop } from "@/utils/page";
-import { useWide } from "@/utils/useWide";
+import { isHot, useWide } from "@/utils/useWide";
 import { AppText } from "./AppText";
 import { Button } from "./Button";
 
 type Props = {
   title?: string;
+  // Makes the title a button, with a small arrow beside it.
+  onTitle?: { label: string; onPress: () => void };
   // Replaces the title, e.g. Home's account selector.
   center?: ReactNode;
   // "back" leaves the screen (nested screens); the tabs have nothing on the left.
@@ -31,7 +33,7 @@ type Props = {
 const SIDE = 80;
 
 // One header for every screen (spec 2.9): rounded bottom corners, safe-area aware.
-export function ScreenHeader({ title, center, left = "back", onBack, right, action, children }: Props) {
+export function ScreenHeader({ title, onTitle, center, left = "back", onBack, right, action, children }: Props) {
   const { colors } = useTheme();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
@@ -39,6 +41,8 @@ export function ScreenHeader({ title, center, left = "back", onBack, right, acti
   const wide = useWide();
   // On a computer the header is part of the page, not a bar over it.
   const background = wide ? colors.background : colors.surface;
+
+  const titleSize = wide && { fontSize: 28, lineHeight: 36 };
 
   useFocusEffect(useCallback(() => paintTop(background), [background]));
 
@@ -75,8 +79,22 @@ export function ScreenHeader({ title, center, left = "back", onBack, right, acti
         </View>
         {center ? (
           <View style={{ flex: 1, alignItems: "center" }}>{center}</View>
+        ) : onTitle ? (
+          <View style={{ flex: 1, flexDirection: "row" }}>
+            <Pressable
+              onPress={onTitle.onPress}
+              accessibilityRole="button"
+              accessibilityLabel={`${title}. ${onTitle.label}`}
+              style={(state) => ({ flexShrink: 1, flexDirection: "row", alignItems: "center", gap: spacing.xs, paddingHorizontal: spacing.sm, borderRadius: radius.md, backgroundColor: isHot(state) ? colors.selected : "transparent" })}
+            >
+              <AppText variant="title" accessibilityRole="header" numberOfLines={1} style={[{ flexShrink: 1 }, titleSize]}>
+                {title}
+              </AppText>
+              <MaterialCommunityIcons name="chevron-down" size={24} color={colors.textSecondary} />
+            </Pressable>
+          </View>
         ) : (
-          <AppText variant="title" numberOfLines={1} style={[{ flex: 1, marginHorizontal: spacing.sm }, wide && { fontSize: 28, lineHeight: 36 }]}>
+          <AppText variant="title" numberOfLines={1} style={[{ flex: 1, marginHorizontal: spacing.sm }, titleSize]}>
             {title}
           </AppText>
         )}

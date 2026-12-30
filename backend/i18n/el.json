@@ -98,6 +98,7 @@
   "amount.invalid": "Εισαγάγετε έγκυρο ποσό",
   "dates.today": "Σήμερα",
   "dates.pick": "Επιλέξτε ημερομηνία",
+  "dates.pickMonth": "Επιλογή μήνα και έτους",
   "dates.previousMonth": "Προηγούμενος μήνας",
   "dates.nextMonth": "Επόμενος μήνας",
   "icons.more": "Όλα τα εικονίδια",

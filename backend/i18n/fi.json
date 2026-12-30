@@ -98,6 +98,7 @@
   "amount.invalid": "Anna kelvollinen summa",
   "dates.today": "Tänään",
   "dates.pick": "Valitse päivä",
+  "dates.pickMonth": "Valitse kuukausi ja vuosi",
   "dates.previousMonth": "Edellinen kuukausi",
   "dates.nextMonth": "Seuraava kuukausi",
   "icons.more": "Kaikki kuvakkeet",

@@ -106,6 +106,7 @@
   "amount.invalid": "أدخل مبلغًا صالحًا",
   "dates.today": "اليوم",
   "dates.pick": "اختر تاريخًا",
+  "dates.pickMonth": "اختر الشهر والسنة",
   "dates.previousMonth": "الشهر السابق",
   "dates.nextMonth": "الشهر التالي",
   "icons.more": "كل الأيقونات",

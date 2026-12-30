@@ -96,6 +96,7 @@
   "amount.invalid": "正しい金額を入力してください",
   "dates.today": "今日",
   "dates.pick": "日付を選択",
+  "dates.pickMonth": "年と月を選ぶ",
   "dates.previousMonth": "前の月",
   "dates.nextMonth": "次の月",
   "icons.more": "すべてのアイコン",

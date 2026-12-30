@@ -39,11 +39,12 @@ type Props = {
   tiles: ReactNode;
   onMove: (by: -1 | 1) => void;
   onToday: () => void;
+  onPickMonth: () => void;
 };
 
 // The calendar on a computer: one month over the whole screen, with every drink of a day in it, and the chosen day beside
 // it. A window too narrow for both opens the day over the calendar. The arrows and the wheel go from month to month.
-export function CalendarDesk({ year, month, firstDay, today, soberUntil, soberDays, days, drinkOf, tiles, onMove, onToday }: Props) {
+export function CalendarDesk({ year, month, firstDay, today, soberUntil, soberDays, days, drinkOf, tiles, onMove, onToday, onPickMonth }: Props) {
   const { colors } = useTheme();
   const { t, lang } = useI18n();
   const roomy = useRoomy();
@@ -67,6 +68,7 @@ export function CalendarDesk({ year, month, firstDay, today, soberUntil, soberDa
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScreenHeader
         title={capitalize(formatMonthTitle(year, month, lang))}
+        onTitle={{ label: t("dates.pickMonth"), onPress: onPickMonth }}
         left="none"
         right={
           <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, marginRight: spacing.sm }}>
