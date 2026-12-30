@@ -46,8 +46,8 @@ const labelFor = (code: string, lang: string, fromDictionary: (code: string) => 
   return SIGN_IN_LABEL[code] ? `${name} (${SIGN_IN_LABEL[code]})` : name;
 };
 
-// Never offered, although there is a rate for it.
-const LEFT_OUT = ["RUB"];
+// Never offered, although there are rates for them.
+const LEFT_OUT = ["RUB", "BYN"];
 
 // Spec 2.2: only currencies we have a rate for. The list comes from the cached (or bundled) rates, so it works
 // offline. Full name on the left (with the sign for the best-known ones: "British Pound (£)"), code on the right;
