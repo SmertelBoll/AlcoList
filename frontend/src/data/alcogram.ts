@@ -67,7 +67,7 @@ const currencyReader = (main: string, codes: string[]) => {
 
 const drinkFor = (name: string) => {
   const key = RENAMED[name] ?? name.toLowerCase().replace(/_(\w)/g, (_, letter: string) => letter.toUpperCase());
-  // Champagne, for one: there's no such drink here.
+  // One we don't have.
   return BUILTIN.get(key) ?? BUILTIN.get(MIX)!;
 };
 

@@ -1,7 +1,7 @@
 import type { GlassKey } from "./glasses";
 
 // What a drink's glass is trimmed with (drawn in components/DrinkIcon.tsx).
-export type Garnish = "foam" | "darkFoam" | "lemonStraw" | "apple" | "lime" | "ice" | "iceLime" | "berries" | "sugar" | "beans" | "cherry" | "letterR";
+export type Garnish = "foam" | "darkFoam" | "lemonStraw" | "apple" | "lime" | "ice" | "iceLime" | "berries" | "sugar" | "beans" | "bubbles" | "cherry" | "letterR";
 
 export type BuiltinDrink = {
   key: string;
@@ -26,6 +26,7 @@ export const BUILTIN_DRINKS: BuiltinDrink[] = [
   { key: "liqueur", glass: "cordial", color: "#C2347A", garnish: "cherry", volume: 50, abv: 25 },
   { key: "redWine", glass: "wine", color: "#A3123A", volume: 150, abv: 13 },
   { key: "whiteWine", glass: "tulip", color: "#EBDD7A", volume: 150, abv: 12 },
+  { key: "champagne", glass: "flute", color: "#F3D98B", garnish: "bubbles", volume: 150, abv: 12 },
   { key: "tequila", glass: "shot", color: "#E3B04B", garnish: "lime", volume: 50, abv: 38 },
   { key: "vodka", glass: "stemShot", color: "#9FD8F2", volume: 50, abv: 40 },
   { key: "cognac", glass: "snifter", color: "#B5561C", volume: 50, abv: 40 },

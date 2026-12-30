@@ -36,6 +36,13 @@ const Ice = ({ y }: { y: number }) => (
 // Under the outline and cut to the glass: foam and ice, at the liquid's surface.
 const inside = (garnish: Garnish | undefined, surface: number): ReactNode => {
   switch (garnish) {
+    case "bubbles":
+      return [
+        [21.5, 5],
+        [26, 9],
+        [22.5, 14],
+        [25.5, 19],
+      ].map(([x, down]) => <Circle key={down} cx={x} cy={surface + down} r={1.3} fill="#FFFBEA" />);
     case "foam":
     case "darkFoam":
       return <Rect x={0} y={surface - 1} width={WIDTH} height={5} fill={garnish === "foam" ? "#FFF6DC" : "#F0C48A"} />;
