@@ -1,5 +1,6 @@
 import { Platform } from "react-native";
 import * as Application from "expo-application";
+import Constants from "expo-constants";
 import * as Crypto from "expo-crypto";
 import * as Device from "expo-device";
 import { storage } from "@/storage/storage";
@@ -20,6 +21,6 @@ export const getDeviceInfo = async (): Promise<DeviceInfo> => {
     deviceId,
     deviceName: (Device.modelName || Device.deviceName || platform).slice(0, 100),
     platform,
-    appVersion: (Application.nativeApplicationVersion || "dev").slice(0, 20),
+    appVersion: (Application.nativeApplicationVersion || Constants.expoConfig?.version || "dev").slice(0, 20),
   };
 };

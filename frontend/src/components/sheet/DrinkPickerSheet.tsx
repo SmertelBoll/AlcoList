@@ -1,5 +1,5 @@
 import { Pressable, View } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useRankedDrinks } from "@/data/drinks";
 import type { Drink } from "@/data/types";
 import { useI18n } from "@/i18n/I18nProvider";

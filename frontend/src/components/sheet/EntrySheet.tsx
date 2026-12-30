@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useDrinks } from "@/data/drinks";
 import { removeEntity, reportWriteError, saveEntity } from "@/data/store";
 import { LEVELS, type Entry, type Level } from "@/data/types";

@@ -1,4 +1,4 @@
-# AlcoList — мобільний додаток
+# AlcoList — сайт
 
 Expo SDK 58 (React Native), TypeScript, Expo Router. Потрібен Node.js 22+.
 
@@ -14,13 +14,14 @@ npm run web             # або в браузері: http://localhost:8082
 Бекенд має бути запущений (`cd ../backend && npm run dev`, або `npm run dev:memory` — з тимчасовою базою в пам'яті).
 На телефоні `localhost` — це сам телефон: у `.env` вкажіть адресу ПК у локальній мережі або адресу Render.
 
-APK на цьому комп'ютері (`AlcoList.apk` з'явиться в цій теці):
+Готовий сайт, як на Netlify (`dist/`, потім http://localhost:8083):
 
 ```bash
-npm run apk
+npm run build:web
+npm run serve:web
 ```
 
-Як запустити сервер — у [DEPLOY.md](../DEPLOY.md).
+З того самого коду збирається й APK: `npm run apk`. Як запустити сайт і сервер — у [DEPLOY.md](../DEPLOY.md).
 
 Перевірки перед комітом:
 
@@ -39,12 +40,12 @@ npx expo lint
 | `src/i18n/` | словник: `t("ключ")`. `en.json` — копія `backend/i18n/en.json` (`npm run i18n:copy`) |
 | `src/api/` | клієнт API: access-токен у пам'яті, refresh у SecureStore, одне оновлення токена за раз |
 | `src/auth/` | стан входу; старт без інтернету з кешованим користувачем |
-| `src/storage/` | SecureStore для токенів, SQLite key-value для решти (у браузері — localStorage) |
-| `src/data/` | локальна база (expo-sqlite) і синхронізація: екрани читають `useCollection(...)` і пишуть `saveEntity` / `removeEntity`; мережа лише синхронізує |
+| `src/storage/` | у браузері localStorage; на телефоні SecureStore для токенів і SQLite для решти |
+| `src/data/` | локальна база (`disk.web.ts` — IndexedDB у браузері, `disk.ts` — SQLite в APK) і синхронізація: екрани читають `useCollection(...)` і пишуть `saveEntity` / `removeEntity`; мережа лише синхронізує |
 
 ## Дані й синхронізація
 
-- Усі записи лежать у SQLite на телефоні (`entities`), кожна локальна зміна потрапляє в чергу (`outbox`).
+- Усі записи лежать на пристрої (`entities`), кожна локальна зміна потрапляє в чергу (`outbox`).
 - `requestSync()`: спершу черга йде на сервер пакетами, потім завантажуються зміни з сервера від курсора.
   Запускається при старті, при поверненні в застосунок, щохвилини й через 1,5 с після локальної зміни.
 - Відхилену сервером зміну (наприклад, дубль напою) застосунок замінює серверною копією.
@@ -53,7 +54,12 @@ npx expo lint
   екран входу попереджає.
 - У dev-збірці дані доступні з консолі: `globalThis.__mybudget`.
 
-SQLite у браузері потребує заголовків COOP/COEP; їх додає `metro.config.js` (лише для розробки).
+## Що є лише в сайту
+
+- `public/` — сторінка, маніфест та іконки для встановлення на екран.
+- `scripts/build-web.js` — збірка: після `expo export` додає сервіс-воркер, заголовки безпеки й перенаправлення для Netlify.
+- `scripts/service-worker.js` — копія файлів сайту для роботи без інтернету; `src/utils/serviceWorker.ts` — перехід на нову версію.
+- Файли `*.web.ts` замінюють однойменні `*.ts`: кнопка «Назад» і Escape (`backLayer`), кілька вкладок (`exclusive`), сторінка (`page`).
 
 ## Тексти
 

@@ -1,21 +1,28 @@
 import { useEffect, type ReactNode } from "react";
+import { Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { useFonts } from "expo-font";
-import { Rubik_400Regular, Rubik_500Medium, Rubik_600SemiBold } from "@expo-google-fonts/rubik";
-import { Bungee_400Regular } from "@expo-google-fonts/bungee";
+// One weight at a time: the package's own index would put all of them into the site.
+import { Rubik_400Regular } from "@expo-google-fonts/rubik/400Regular";
+import { Rubik_500Medium } from "@expo-google-fonts/rubik/500Medium";
+import { Rubik_600SemiBold } from "@expo-google-fonts/rubik/600SemiBold";
+import { Bungee_400Regular } from "@expo-google-fonts/bungee/400Regular";
 import { wakeServer } from "@/api/client";
 import { AuthProvider, useAuth } from "@/auth/AuthProvider";
 import { I18nProvider, deviceLanguage } from "@/i18n/I18nProvider";
 import { ThemeProvider, useTheme } from "@/theme/ThemeProvider";
+import { COLUMN_WIDTH } from "@/theme/tokens";
+import { paintPage, startPage } from "@/utils/page";
 import { DialogProvider } from "@/components/AppDialog";
 import { ToastProvider } from "@/components/Toast";
 
 SplashScreen.preventAutoHideAsync();
 wakeServer();
+startPage();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Rubik_400Regular, Rubik_500Medium, Rubik_600SemiBold, Bungee_400Regular });
@@ -49,11 +56,21 @@ function UserScopedProviders({ ready, children }: { ready: boolean; children: Re
     <ThemeProvider mode={user?.theme ?? "system"}>
       <I18nProvider lang={user?.language ?? deviceLanguage()}>
         <DialogProvider>
-          <ToastProvider>{children}</ToastProvider>
+          <Column>
+            <ToastProvider>{children}</ToastProvider>
+          </Column>
         </DialogProvider>
       </I18nProvider>
     </ThemeProvider>
   );
+}
+
+// The whole width of a phone; on a laptop, a column in the middle.
+function Column({ children }: { children: ReactNode }) {
+  const { colors } = useTheme();
+  useEffect(() => paintPage(colors.background), [colors.background]);
+  if (Platform.OS !== "web") return children;
+  return <View style={{ flex: 1, width: "100%", maxWidth: COLUMN_WIDTH, alignSelf: "center" }}>{children}</View>;
 }
 
 function RootNavigator() {

@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { ActivityIndicator, Modal, View } from "react-native";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { useBackLayer } from "@/utils/backLayer";
 import { AppText } from "./AppText";
 
 // A full-screen "please wait" over the whole app, for work that replaces all data (restore a backup, delete all
@@ -31,6 +32,7 @@ export const whileBlocking = async <T,>(text: string, work: () => Promise<T>): P
 export function BlockingOverlay() {
   const { colors } = useTheme();
   const text = useSyncExternalStore(subscribe, () => message);
+  useBackLayer(() => {}, Boolean(text));
   if (!text) return null;
   return (
     <Modal transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => {}}>

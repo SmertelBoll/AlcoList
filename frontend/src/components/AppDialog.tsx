@@ -3,7 +3,8 @@ import { Modal, Pressable, ScrollView, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
-import { radius, spacing } from "@/theme/tokens";
+import { DIALOG_WIDTH, radius, spacing } from "@/theme/tokens";
+import { useBackLayer } from "@/utils/backLayer";
 import { AppText } from "./AppText";
 import { Button } from "./Button";
 import { TextField } from "./TextField";
@@ -50,6 +51,8 @@ type DialogApi = {
   prompt: (options: PromptOptions) => Promise<string | null>;
 };
 
+const PANEL = { width: "100%", maxWidth: DIALOG_WIDTH, alignSelf: "center" } as const;
+
 const DialogContext = createContext<DialogApi | null>(null);
 
 export function DialogProvider({ children }: { children: ReactNode }) {
@@ -88,6 +91,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
 function DialogView({ dialog, onClose }: { dialog: ConfirmOptions; onClose: (confirmed: boolean) => void }) {
   const { colors } = useTheme();
   const { t } = useI18n();
+  useBackLayer(() => onClose(false));
   const [left, setLeft] = useState(dialog.countdown?.seconds ?? 0);
   const onCloseRef = useRef(onClose);
 
@@ -117,7 +121,7 @@ function DialogView({ dialog, onClose }: { dialog: ConfirmOptions; onClose: (con
         <Pressable
           onPress={() => {}}
           accessibilityRole="alert"
-          style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md }}
+          style={{ ...PANEL, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md }}
         >
           <AppText variant="heading">{dialog.title}</AppText>
           {dialog.message ? <AppText secondary>{dialog.message}</AppText> : null}
@@ -146,6 +150,7 @@ function DialogView({ dialog, onClose }: { dialog: ConfirmOptions; onClose: (con
 function ChoiceView({ dialog, onClose }: { dialog: ChooseOptions; onClose: (value: string | null) => void }) {
   const { colors } = useTheme();
   const { t } = useI18n();
+  useBackLayer(() => onClose(null));
   return (
     <Modal transparent animationType="fade" onRequestClose={() => onClose(null)} statusBarTranslucent>
       <Pressable
@@ -155,7 +160,7 @@ function ChoiceView({ dialog, onClose }: { dialog: ChooseOptions; onClose: (valu
         <Pressable
           onPress={() => {}}
           accessibilityRole="alert"
-          style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md, maxHeight: "100%" }}
+          style={{ ...PANEL, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md, maxHeight: "100%" }}
         >
           <AppText variant="heading">{dialog.title}</AppText>
           {dialog.message ? <AppText secondary>{dialog.message}</AppText> : null}
@@ -180,6 +185,7 @@ function ChoiceView({ dialog, onClose }: { dialog: ChooseOptions; onClose: (valu
 function PromptView({ dialog, onClose }: { dialog: PromptOptions; onClose: (value: string | null) => void }) {
   const { colors } = useTheme();
   const { t } = useI18n();
+  useBackLayer(() => onClose(null));
   const [value, setValue] = useState(dialog.initial ?? "");
   const [error, setError] = useState<string | null>(null);
 
@@ -195,7 +201,7 @@ function PromptView({ dialog, onClose }: { dialog: PromptOptions; onClose: (valu
       {/* The dialog moves up with the keyboard, so the field is never under it. */}
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <Pressable onPress={() => onClose(null)} style={{ flex: 1, backgroundColor: colors.scrim, justifyContent: "center", padding: spacing.lg }}>
-        <Pressable onPress={() => {}} style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md }}>
+        <Pressable onPress={() => {}} style={{ ...PANEL, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, gap: spacing.md }}>
           <AppText variant="heading">{dialog.title}</AppText>
           <TextField
             label={dialog.label}

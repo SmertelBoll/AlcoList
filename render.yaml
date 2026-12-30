@@ -34,6 +34,9 @@ services:
         sync: false
       - key: CLOUDINARY_FOLDER
         value: AlcoList
+      # The site's address, e.g. https://alcolist.netlify.app (no slash at the end): browsers may call the API only from it.
+      - key: CORS_ORIGINS
+        sync: false
       # Optional (may be left empty): Google sign-in, city in the sessions list, support messages by email.
       - key: GOOGLE_CLIENT_IDS
         sync: false

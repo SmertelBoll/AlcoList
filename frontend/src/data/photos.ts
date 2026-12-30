@@ -1,9 +1,7 @@
-import { Platform } from "react-native";
-import { Directory, File, Paths } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { ApiError, api } from "@/api/client";
 import { newId } from "@/utils/id";
-import { getDb, serialWrite } from "./db";
+import * as disk from "./disk";
 
 // Pictures of own drinks: cut to a square and shrunk on the device, kept locally and uploaded to the server's private
 // storage during sync. A drink only stores the picture's id.
@@ -11,8 +9,6 @@ import { getDb, serialWrite } from "./db";
 const SIDE = 320;
 const QUALITY = 0.85;
 const URL_MARGIN_MS = 5 * 60 * 1000;
-
-const photosDir = () => new Directory(Paths.document, "photos");
 
 // Shrinks a picked image and keeps it under a new photo id. Returns the id.
 export const addPhoto = async (source: { uri: string; width: number; height: number }) => {
@@ -24,47 +20,27 @@ export const addPhoto = async (source: { uri: string; width: number; height: num
   const image = await context.renderAsync();
   const saved = await image.saveAsync({ compress: QUALITY, format: SaveFormat.JPEG });
 
-  let uri = saved.uri;
-  // On the phone the result sits in a cache folder the system may clear: move it next to the app's data.
-  // (In the browser preview it's an in-memory blob URL and stays as it is.)
-  if (Platform.OS !== "web") {
-    const dir = photosDir();
-    if (!dir.exists) dir.create({ intermediates: true });
-    const target = new File(dir, `${id}.jpg`);
-    new File(saved.uri).moveSync(target);
-    uri = target.uri;
-  }
-
-  await serialWrite((db) => db.runAsync("INSERT OR REPLACE INTO photos (id, uri, uploaded) VALUES (?, ?, 0)", id, uri));
+  await disk.keepPhoto(id, saved.uri);
   return id;
 };
-
-const localUri = async (id: string) =>
-  (await (await getDb()).getFirstAsync<{ uri: string }>("SELECT uri FROM photos WHERE id = ?", id))?.uri ?? null;
 
 const signedUrls = new Map<string, { url: string; expiresAt: number }>();
 
 // Where to show a photo from: the local file when this device has it, otherwise a short-lived signed URL.
 export const photoSource = async (id: string) => {
-  const local = await localUri(id);
+  const local = await disk.photoUri(id);
   if (local) return local;
   const cached = signedUrls.get(id);
   if (cached && cached.expiresAt - URL_MARGIN_MS > Date.now()) return cached.url;
   const { url, expiresAt } = await api.get<{ url: string; expiresAt: string }>(`/photos/${id}`);
   signedUrls.set(id, { url, expiresAt: Date.parse(expiresAt) });
-  return url;
+  return (await disk.keepRemotePhoto(id, url)) ?? url;
 };
 
-const formFile = async (id: string, uri: string) => {
+const formFile = (id: string, file: Blob) => {
   const form = new FormData();
   form.append("id", id);
-  if (Platform.OS === "web") {
-    form.append("photo", await (await fetch(uri)).blob(), `${id}.jpg`);
-  } else {
-    // Expo's fetch (the global one since SDK 52) rejects React Native's { uri, name, type } descriptor; a file-system
-    // File implements Blob and is read straight from disk. The file is saved as <id>.jpg, so name and type are right.
-    form.append("photo", new File(uri));
-  }
+  form.append("photo", file, `${id}.jpg`);
   return form;
 };
 
@@ -74,13 +50,12 @@ const formFile = async (id: string, uri: string) => {
 const PHOTO_TIMEOUT_MS = 60_000;
 
 export const uploadPendingPhotos = async (): Promise<string | null> => {
-  const pending = await (await getDb()).getAllAsync<{ id: string; uri: string }>("SELECT id, uri FROM photos WHERE uploaded = 0");
   let lastError: string | null = null;
-  for (const { id, uri } of pending) {
+  for (const { id, file } of await disk.unsentPhotos()) {
     try {
       // A photo over mobile data can take longer than an ordinary request; re-sending is harmless.
-      await api.post("/photos", await formFile(id, uri), { timeoutMs: PHOTO_TIMEOUT_MS, retry: true });
-      await serialWrite((db) => db.runAsync("UPDATE photos SET uploaded = 1 WHERE id = ?", id));
+      await api.post("/photos", formFile(id, file), { timeoutMs: PHOTO_TIMEOUT_MS, retry: true });
+      await disk.markPhotoSent(id);
     } catch (error) {
       lastError = error instanceof ApiError ? error.code : "photos.failed";
       console.warn(`photo ${id} not uploaded:`, error instanceof ApiError ? `${error.status} ${error.code}` : error);
@@ -89,15 +64,4 @@ export const uploadPendingPhotos = async (): Promise<string | null> => {
     }
   }
   return lastError;
-};
-
-// After the local data was wiped: the photo files go too.
-export const deleteLocalPhotoFiles = () => {
-  if (Platform.OS === "web") return;
-  try {
-    const dir = photosDir();
-    if (dir.exists) dir.delete();
-  } catch (error) {
-    console.warn("photo files not deleted:", error);
-  }
 };

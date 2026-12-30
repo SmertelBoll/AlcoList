@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
@@ -34,6 +34,8 @@ export function ScreenHeader({ title, center, left = "back", onBack, right, chil
   const onLeft = () => {
     if (onBack) onBack();
     else if (router.canGoBack()) router.back();
+    // A nested screen opened by its address has nothing behind it.
+    else router.replace("/profile");
   };
 
   return (

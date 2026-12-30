@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <!-- viewport-fit: the page may draw under the iPhone's notch (the app leaves room for it itself).
+         interactive-widget: on Android the page shrinks above the keyboard, so nothing hides under it. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>AlcoList</title>
+    <meta name="description" content="A calendar of what you drank, when and how much." />
+    <meta name="robots" content="noindex" />
+    <!-- Kept in step with the app's own theme by src/utils/page.web.ts. -->
+    <meta name="theme-color" content="#e6e4da" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="AlcoList" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+        background: #e6e4da;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      /* A thin scrollbar that fits both themes. */
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(128, 128, 128, 0.6) transparent;
+      }
+      /* The logo until the app is ready. */
+      .opening {
+        width: 112px;
+        height: 112px;
+        margin: auto;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #363636;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"><img class="opening" src="/icons/icon-192.png" alt="AlcoList" /></div>
+  </body>
+</html>

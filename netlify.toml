@@ -1,0 +1,14 @@
+# The website (frontend/) on Netlify: every push to main builds and publishes it. The server runs on Render (render.yaml).
+[build]
+  base = "frontend"
+  command = "npm run build:web"
+  publish = "dist"
+  # A push that changed nothing here (only the server, say) doesn't spend a build.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../netlify.toml"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # The server's address. It ends up in the site's code, so it is not a secret. Render shows it at the top of the service.
+  EXPO_PUBLIC_API_URL = "https://alcolist-api.onrender.com"
+
+# The security and cache headers and the redirect to index.html are written into dist by frontend/scripts/build-web.js.

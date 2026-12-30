@@ -1,4 +1,5 @@
 import { secureStorage } from "@/storage/storage";
+import { exclusively } from "@/utils/exclusive";
 import type { AuthPayload } from "./types";
 
 const ORIGIN = (process.env.EXPO_PUBLIC_API_URL || "http://localhost:4444").replace(/\/$/, "");
@@ -120,9 +121,10 @@ const send = async <T,>(method: Method, path: string, body: unknown, { token, ti
 };
 
 // Rotation means a refresh token works once: parallel refreshes would look like token theft to the server and end
-// the session, so every caller shares one in-flight refresh.
+// the session, so every caller shares one in-flight refresh, and the site's tabs take turns (each reads the token the
+// previous one stored).
 export const refreshSession = (): Promise<AuthPayload> => {
-  refreshInFlight ??= (async () => {
+  refreshInFlight ??= exclusively("refresh", async () => {
     const refreshToken = await getRefreshToken();
     if (!refreshToken) throw new ApiError(401, "session.invalid");
     try {
@@ -138,7 +140,7 @@ export const refreshSession = (): Promise<AuthPayload> => {
       }
       throw error;
     }
-  })().finally(() => {
+  }).finally(() => {
     refreshInFlight = null;
   });
   return refreshInFlight;

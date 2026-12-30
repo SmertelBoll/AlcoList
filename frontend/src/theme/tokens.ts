@@ -33,5 +33,9 @@ export const fontSize = {
   display: 32,
 } as const;
 
+// On a laptop the app is a column of this width in the middle of the window, and dialogs are narrower still.
+export const COLUMN_WIDTH = 600;
+export const DIALOG_WIDTH = 440;
+
 // Room left under scrolling content so the pinned bottom button never covers the last item (spec 2.7).
 export const BOTTOM_ACTION_SPACE = 104;

@@ -144,6 +144,8 @@ export const googleLogin = async (req, res) => {
 
 // Rotation (spec 3.2): every refresh issues a new refresh token and retires the old one. Presenting the retired one
 // again means the token was copied, so the whole session ends. The client must not refresh in parallel.
+// The exception is the first minute after a rotation: a web page closed or reloaded before the answer arrived never saw
+// the new token, and comes back with the old one. It gets another token, and the one nobody received stops working.
 export const refresh = async (req, res) => {
   const { refreshToken } = req.valid;
   const sessionId = sessionIdFromRefreshToken(refreshToken);
@@ -155,12 +157,14 @@ export const refresh = async (req, res) => {
 
   const hash = hashRefreshToken(refreshToken);
   if (!safeEqual(hash, session.refreshTokenHash)) {
-    if (session.prevRefreshTokenHash && safeEqual(hash, session.prevRefreshTokenHash)) {
+    const retired = Boolean(session.prevRefreshTokenHash) && safeEqual(hash, session.prevRefreshTokenHash);
+    const justRotated = Date.now() - (session.rotatedAt?.getTime() ?? 0) < config.refreshGraceSeconds * 1000;
+    if (retired && !justRotated) {
       await revokeSession(session._id, "reuse");
       logSecurityEvent("refresh_reuse", { userId: session.userId, sessionId: session._id, req });
       throw new AppError(401, "session.revoked", { reason: "reuse" });
     }
-    throw new AppError(401, "session.invalid");
+    if (!retired) throw new AppError(401, "session.invalid");
   }
 
   // Sliding window: the session ends only after refreshIdleDays without any refresh.
@@ -176,6 +180,8 @@ export const refresh = async (req, res) => {
   const update = {
     refreshTokenHash: hashRefreshToken(nextToken),
     prevRefreshTokenHash: hash,
+    // Repeating the retired token doesn't extend its minute.
+    rotatedAt: safeEqual(hash, session.refreshTokenHash) ? new Date() : session.rotatedAt,
     lastActiveAt: new Date(),
   };
   if (req.ip !== session.ip) {
@@ -183,9 +189,9 @@ export const refresh = async (req, res) => {
     update.location = await lookupLocation(req.ip);
   }
 
-  // Conditional on the old hash: of two simultaneous refreshes with the same token only one rotates.
+  // Conditional on the hash just read: of two simultaneous refreshes only one rotates.
   const rotated = await SessionModel.findOneAndUpdate(
-    { _id: session._id, refreshTokenHash: hash, revokedAt: null },
+    { _id: session._id, refreshTokenHash: session.refreshTokenHash, revokedAt: null },
     { $set: update },
     { new: true }
   );

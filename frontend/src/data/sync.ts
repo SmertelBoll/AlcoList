@@ -13,6 +13,7 @@ import {
 } from "./store";
 import { uploadPendingPhotos } from "./photos";
 import type { Collection } from "./types";
+import { exclusively } from "@/utils/exclusive";
 
 // Spec 4.1: the outbox goes up in batches, then everything changed on the server since our cursor comes down.
 // Runs on start, when the app returns to the foreground, every minute while open, and shortly after local edits.
@@ -160,7 +161,8 @@ export const requestSync = () => {
   running = (async () => {
     do {
       again = false;
-      await runOnce();
+      // One tab of the site at a time: two could send an older version of a record after a newer one.
+      await exclusively("sync", runOnce);
     } while (again && state.status === "idle");
   })().finally(() => {
     running = null;

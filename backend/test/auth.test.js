@@ -1,6 +1,7 @@
 import { PASSWORD, api, device, login, register, startServer, stopServer } from "./helpers.js";
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
+import SessionModel from "../models/session.js";
 
 let app;
 let http;
@@ -80,13 +81,21 @@ describe("refresh tokens", () => {
     const third = await http.post("/auth/refresh", { refreshToken: second.body.refreshToken });
     assert.equal(third.status, 200);
 
-    // The retired token comes back: treated as stolen.
+    // Right after the rotation the retired token still works (the answer may have been lost), and replaces the last one.
+    const repeated = await http.post("/auth/refresh", { refreshToken: second.body.refreshToken });
+    assert.equal(repeated.status, 200);
+    assert.equal((await http.post("/auth/refresh", { refreshToken: third.body.refreshToken })).body.code, "session.invalid");
+    // Older ones never do.
+    assert.equal((await http.post("/auth/refresh", { refreshToken: first.refreshToken })).body.code, "session.invalid");
+
+    // Later the retired token comes back: treated as stolen.
+    await SessionModel.updateOne({ _id: first.sessionId }, { rotatedAt: new Date(Date.now() - 61_000) });
     const reuse = await http.post("/auth/refresh", { refreshToken: second.body.refreshToken });
     assert.equal(reuse.status, 401);
     assert.equal(reuse.body.code, "session.revoked");
 
     // ...and the latest token of that session no longer works either.
-    const after = await http.post("/auth/refresh", { refreshToken: third.body.refreshToken });
+    const after = await http.post("/auth/refresh", { refreshToken: repeated.body.refreshToken });
     assert.equal(after.body.code, "session.revoked");
   });
 

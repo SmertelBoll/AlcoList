@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { Modal, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
-import { radius, spacing } from "@/theme/tokens";
+import { COLUMN_WIDTH, radius, spacing } from "@/theme/tokens";
+import { useBackLayer } from "@/utils/backLayer";
 import { AppText } from "./AppText";
 import { Deferred, Skeleton } from "./Skeleton";
 
@@ -24,10 +25,12 @@ export function FullScreenModal({
   const { colors } = useTheme();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
+  useBackLayer(onClose, visible);
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: colors.background }}>
+        <View style={{ flex: 1, width: "100%", maxWidth: COLUMN_WIDTH, alignSelf: "center" }}>
         <View
           style={{
             flexDirection: "row",
@@ -57,6 +60,7 @@ export function FullScreenModal({
         {/* Room for the phone's navigation bar, so buttons at the bottom of any content are never under it. */}
         <View style={{ flex: 1, paddingBottom: insets.bottom }}>
           <Deferred fallback={<Skeleton shape="list" />}>{children}</Deferred>
+        </View>
         </View>
       </View>
     </Modal>

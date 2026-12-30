@@ -7,8 +7,8 @@ const mongod = await MongoMemoryServer.create();
 process.env.MONGODB_URI = mongod.getUri("alcolist");
 process.env.JWT_ACCESS_SECRET ||= "dev-access-secret";
 process.env.JWT_REFRESH_SECRET ||= "dev-refresh-secret";
-// The Expo web dev server, so the app can be tried in a browser.
-process.env.CORS_ORIGINS ||= "http://localhost:8082";
+// The Expo web dev server and the built site (npm run serve:web), so the app can be tried in a browser.
+process.env.CORS_ORIGINS ||= "http://localhost:8082,http://localhost:8083";
 
 const stop = async () => {
   await mongod.stop();

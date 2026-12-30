@@ -1,4 +1,3 @@
-import { Platform } from "react-native";
 import * as SQLite from "expo-sqlite";
 
 // The device database (spec 4.1): screens read and write here; the network only syncs it.
@@ -39,7 +38,7 @@ const MIGRATIONS = [
 ];
 
 const migrate = async (db: SQLite.SQLiteDatabase) => {
-  if (Platform.OS !== "web") await db.execAsync("PRAGMA journal_mode = WAL;");
+  await db.execAsync("PRAGMA journal_mode = WAL;");
   const row = await db.getFirstAsync<{ user_version: number }>("PRAGMA user_version");
   const current = row?.user_version ?? 0;
   for (let version = current; version < MIGRATIONS.length; version += 1) {
@@ -58,8 +57,8 @@ export const getDb = () => {
   return opening;
 };
 
-// expo-sqlite has no exclusive transactions on web, and concurrent writes on one connection can interleave inside
-// a transaction. Every write goes through this queue, so they never overlap.
+// Concurrent writes on one connection can interleave inside a transaction. Every write goes through this queue, so they
+// never overlap.
 let writeTail: Promise<unknown> = Promise.resolve();
 
 export const serialWrite = <T,>(fn: (db: SQLite.SQLiteDatabase) => Promise<T>): Promise<T> => {

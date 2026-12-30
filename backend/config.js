@@ -21,11 +21,13 @@ export const config = {
   // HMAC key for refresh-token hashes: a leaked database alone is not enough to forge a token.
   jwtRefreshSecret: process.env.JWT_REFRESH_SECRET,
   accessTtl: process.env.ACCESS_TTL || "15m",
+  // How long after a rotation the retired token is still taken (0 turns this off).
+  refreshGraceSeconds: Number(process.env.REFRESH_GRACE_SECONDS ?? 60),
   refreshIdleDays: Number(process.env.REFRESH_IDLE_DAYS) || 180,
   // Empty or unset means any domain (spec 3.1 / Q1); e.g. "gmail.com" restricts registration to that domain.
   allowedEmailDomains: list(process.env.ALLOWED_EMAIL_DOMAINS).map((d) => d.toLowerCase()),
   googleClientIds: list(process.env.GOOGLE_CLIENT_IDS),
-  corsOrigins: list(process.env.CORS_ORIGINS),
+  corsOrigins: list(process.env.CORS_ORIGINS).map((origin) => origin.replace(/\/+$/, "")),
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS) || 12,
   rates: {
     url: process.env.RATES_API_URL || "https://open.er-api.com/v6/latest/USD",

@@ -12,6 +12,7 @@ import { radius, spacing } from "@/theme/tokens";
 import { formatMonthName, toLocalDate, weekdayNames } from "@/utils/dates";
 import { formatMoney } from "@/utils/money";
 import { periodContaining } from "@/utils/periods";
+import { useArrowKeys } from "@/utils/arrowKeys";
 import { useToday } from "@/utils/useToday";
 import { formatVolume } from "@/utils/volume";
 import { AppText } from "@/components/AppText";
@@ -62,6 +63,8 @@ export default function CalendarScreen() {
     list.current?.scrollToIndex({ index: next, animated: Math.abs(next - page) <= 2 });
     setPage(next);
   };
+
+  useArrowKeys((step) => goTo(page + step));
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!width) return;

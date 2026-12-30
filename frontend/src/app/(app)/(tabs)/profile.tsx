@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { router } from "expo-router";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import * as Application from "expo-application";
 import { ApiError, api } from "@/api/client";
 import type { User, UserPatch } from "@/api/types";
@@ -10,7 +10,6 @@ import { useAuth } from "@/auth/AuthProvider";
 import { AVATAR_ICON_SECTIONS } from "@/constants/appearance";
 import { lookOf } from "@/data/drinks";
 import { useCollection } from "@/data/hooks";
-import { deleteLocalPhotoFiles } from "@/data/photos";
 import { setMeta, wipeLocal } from "@/data/store";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useLanguageOptions } from "@/i18n/languages";
@@ -98,7 +97,6 @@ export default function ProfileScreen() {
         const result = await api.del<{ user: User }>("/data/all");
         await wipeLocal({ keepMeta: true });
         await setMeta({ epoch: String(result.user.dataEpoch), cursor: "0" });
-        deleteLocalPhotoFiles();
         return result;
       });
       acceptUser(next);
@@ -113,7 +111,6 @@ export default function ProfileScreen() {
     setDeleting(true);
     try {
       await deleteAccount();
-      deleteLocalPhotoFiles();
       toast.show(t("profile.deleted"));
     } catch (error) {
       showError(error);

@@ -49,6 +49,8 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
+    "build:web": "node scripts/build-web.js",
+    "serve:web": "node scripts/serve-web.js",
     "lint": "expo lint",
     "i18n:copy": "node scripts/copy-i18n.js",
     "typecheck": "tsc --noEmit",

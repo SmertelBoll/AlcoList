@@ -5,7 +5,8 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { Skeleton } from "@/components/Skeleton";
 import { useTheme } from "@/theme/ThemeProvider";
 import { loadRates } from "./rates";
-import { countOutbox, getMeta, loadAll, setMeta, wipeLocal } from "./store";
+import { countOutbox, getMeta, loadAll, onOutsideChange, reportWriteError, setMeta, wipeLocal } from "./store";
+import { onConnection } from "./connection";
 import { requestSync, startSync, stopSync } from "./sync";
 
 const SYNC_EVERY_MS = 60 * 1000;
@@ -49,11 +50,18 @@ export function DataProvider({ user, children }: { user: User; children: ReactNo
     const timer = setInterval(() => {
       if (AppState.currentState === "active") requestSync();
     }, SYNC_EVERY_MS);
+    const stopConnection = onConnection(requestSync);
+    // The site is open in another tab too, and something was changed there.
+    const stopOutside = onOutsideChange(() => {
+      loadAll().catch(reportWriteError);
+    });
 
     return () => {
       cancelled = true;
       foreground.remove();
       clearInterval(timer);
+      stopConnection();
+      stopOutside();
       stopSync();
     };
     // Only a different account rebinds; profile edits of the same user don't.

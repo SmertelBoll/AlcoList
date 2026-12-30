@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Keyboard, Pressable, View } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { KEYBOARD_GAP } from "@/utils/keyboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

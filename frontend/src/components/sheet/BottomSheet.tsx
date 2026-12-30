@@ -1,15 +1,18 @@
 import { useEffect, type ReactNode } from "react";
-import { BackHandler, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, View, type ViewStyle } from "react-native";
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import Animated, { FadeIn, FadeOut, SlideInDown, SlideOutDown, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { useBackLayer } from "@/utils/backLayer";
 import { AppText } from "../AppText";
 
 const SLIDE_MS = 240;
+// On a laptop the shade covers the whole window, not only the app's column.
+const SCRIM = [StyleSheet.absoluteFill, Platform.OS === "web" && ({ position: "fixed" } as unknown as ViewStyle)];
 
 // The window that slides up over the calendar: as tall as what's in it, never the whole screen. It is part of the
 // screen, not a system modal, so it can follow the keyboard and change what it shows without closing.
@@ -40,6 +43,7 @@ export function BottomSheet({
   const bottom = insets.bottom + spacing.md;
   const bottomSpace = useAnimatedStyle(() => ({ height: Math.max(spacing.md, bottom - Math.abs(keyboard.get())) }));
 
+  useBackLayer(onBack ?? onClose);
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
       (onBack ?? onClose)();
@@ -50,7 +54,7 @@ export function BottomSheet({
 
   return (
     <View style={StyleSheet.absoluteFill}>
-      <Animated.View entering={FadeIn.duration(SLIDE_MS)} exiting={FadeOut.duration(SLIDE_MS)} style={StyleSheet.absoluteFill}>
+      <Animated.View entering={FadeIn.duration(SLIDE_MS)} exiting={FadeOut.duration(SLIDE_MS)} style={SCRIM}>
         <Pressable onPress={onClose} accessibilityLabel={t("common.close")} style={{ flex: 1, backgroundColor: colors.scrim }} />
       </Animated.View>
       <Animated.View
