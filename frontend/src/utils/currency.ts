@@ -46,6 +46,9 @@ const labelFor = (code: string, lang: string, fromDictionary: (code: string) => 
   return SIGN_IN_LABEL[code] ? `${name} (${SIGN_IN_LABEL[code]})` : name;
 };
 
+// Never offered, although there is a rate for it.
+const LEFT_OUT = ["RUB"];
+
 // Spec 2.2: only currencies we have a rate for. The list comes from the cached (or bundled) rates, so it works
 // offline. Full name on the left (with the sign for the best-known ones: "British Pound (£)"), code on the right;
 // alphabetical by the name the user reads.
@@ -61,6 +64,7 @@ export const useCurrencyOptions = (): SelectOption[] => {
       return text === key ? null : text;
     };
     return Object.keys(rates.rates)
+      .filter((code) => !LEFT_OUT.includes(code))
       .map((code) => ({ value: code, label: labelFor(code, lang, fromDictionary), trailing: code }))
       .sort((a, b) => collator.compare(a.label, b.label));
   }, [rates, lang, t]);
