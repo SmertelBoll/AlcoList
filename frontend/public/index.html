@@ -39,6 +39,11 @@
         scrollbar-width: thin;
         scrollbar-color: rgba(128, 128, 128, 0.6) transparent;
       }
+      /* A field in use has its own coloured border; the browser's white frame on top of it is not needed. */
+      input:focus,
+      textarea:focus {
+        outline: none;
+      }
       /* Fields the browser filled in: its own pale blue is cut down to the letters, and the letters take the app's
          colour (--text, set by src/utils/page.web.ts). */
       input:autofill,

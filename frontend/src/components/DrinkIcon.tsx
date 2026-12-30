@@ -51,8 +51,8 @@ const inside = (garnish: Garnish | undefined, surface: number): ReactNode => {
   }
 };
 
-// On top of everything: what sits on the rim.
-const onRim = (garnish: Garnish | undefined, stroke: string): ReactNode => {
+// On top of everything: what sits on the rim, or is printed on the can.
+const onTop = (garnish: Garnish | undefined, stroke: string, level: Level): ReactNode => {
   switch (garnish) {
     case "lemonStraw":
       return (
@@ -94,6 +94,9 @@ const onRim = (garnish: Garnish | undefined, stroke: string): ReactNode => {
           <Rect x={20} y={1} width={8} height={6} rx={1} fill="#FFFFFF" stroke={stroke} strokeWidth={1} />
         </>
       );
+    case "letterR":
+      // White on the drink; in the outline's colour when the can is nearly empty.
+      return <Path d="M20.3 35.6V24.8H24.2A3.3 3.3 0 0 1 24.2 31.4H20.3M24.1 31.4L27.7 35.6" fill="none" stroke={level === 1 ? stroke : "#FFFFFF"} strokeWidth={2.7} strokeLinecap="round" strokeLinejoin="round" />;
     case "beans":
       return <Path d="M24 2C28 7 30 10 28 14C27 17 21 17 20 14C18.5 11 22 8 24 2Z" fill="#5AA9F5" opacity={0.9} />;
     default:
@@ -116,7 +119,7 @@ function GlassDrawing({ glass, color, garnish, level, clipId, stroke }: { glass:
       </G>
       {glass.details && <Path d={glass.details} fill="none" stroke={stroke} strokeWidth={1.2} opacity={0.6} strokeLinecap="round" />}
       <Path d={glass.stem ? `${glass.bowl}${glass.stem}` : glass.bowl} fill="none" stroke={stroke} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-      {onRim(garnish, stroke)}
+      {onTop(garnish, stroke, level)}
     </>
   );
 }

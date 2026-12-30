@@ -20,6 +20,7 @@ import { IconButton } from "@/components/IconButton";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { SegmentedSwitch } from "@/components/SegmentedSwitch";
 import { Bars, ChartCard } from "@/components/stats/Bars";
+import { PeriodRow } from "@/components/stats/PeriodRow";
 import { ShareRing } from "@/components/stats/ShareRing";
 import { StatTile } from "@/components/stats/StatTile";
 
@@ -39,7 +40,7 @@ export default function StatsScreen() {
 
   const [span, setSpan] = useState<Span>("month");
   const [choosing, setChoosing] = useState(false);
-  // The chosen dates, or a period moved to with the arrows. null: the period that includes today.
+  // The chosen dates, or a period moved to with the arrows or a swipe. null: the period that includes today.
   const [moved, setMoved] = useState<PeriodRange | null>(null);
 
   const range = useMemo<PeriodRange>(() => {
@@ -91,22 +92,12 @@ export default function StatsScreen() {
             </View>
             <IconButton icon="calendar-range" label={t("periods.custom")} active={span === "custom"} onPress={() => setChoosing(true)} />
           </View>
-          <View style={{ height: 40, flexDirection: "row", alignItems: "center" }}>
-            {span !== "all" && <IconButton icon="chevron-left" label={t("periods.previous")} plain onPress={() => setMoved(shiftPeriod(range, -1, firstDay))} />}
-            <AppText variant="label" style={{ flex: 1, textAlign: "center" }}>
-              {capitalize(formatPeriod(range, lang))}
-            </AppText>
-            {span !== "all" && (
-              <View style={{ opacity: isLatestPeriod(range) ? 0.25 : 1 }}>
-                <IconButton
-                  icon="chevron-right"
-                  label={t("periods.next")}
-                  plain
-                  onPress={isLatestPeriod(range) ? undefined : () => setMoved(shiftPeriod(range, 1, firstDay))}
-                />
-              </View>
-            )}
-          </View>
+          <PeriodRow
+            title={capitalize(formatPeriod(range, lang))}
+            single={span === "all"}
+            onPrevious={() => setMoved(shiftPeriod(range, -1, firstDay))}
+            onNext={isLatestPeriod(range) ? null : () => setMoved(shiftPeriod(range, 1, firstDay))}
+          />
         </View>
       </ScreenHeader>
 

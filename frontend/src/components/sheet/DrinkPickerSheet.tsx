@@ -41,7 +41,7 @@ export function DrinkPickerSheet({
             accessibilityLabel={drink.name}
             style={({ pressed }) => [CELL, { backgroundColor: pressed || drink.id === selected ? colors.selected : "transparent" }]}
           >
-            <DrinkIcon look={drink.look} size={54} />
+            <DrinkIcon look={drink.look} level={2} size={54} />
             <AppText variant="caption" numberOfLines={2} style={{ textAlign: "center" }}>
               {drink.name}
             </AppText>
