@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FlatList, PixelRatio, ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import Animated, { Keyframe } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/auth/AuthProvider";
 import { useDays, useDrinks } from "@/data/drinks";
@@ -33,6 +34,14 @@ const MAX_SCREEN_HEIGHT = 860;
 // Android swipes by whole physical pixels: a page of another width drifts a little further with every month.
 const wholePixels = (size: number) => Math.floor(size * PixelRatio.get()) / PixelRatio.get();
 
+const TURN_MS = 300;
+// Both months of a turned page start this far aside and come to their places, slowing down. The slowing is in the steps
+// themselves: a browser ignores a keyframe's easing here.
+const turnFrom = (distance: number) => {
+  const left = (share: number) => ({ transform: [{ translateX: distance * share }] });
+  return new Keyframe({ 0: left(1), 20: left(0.6), 40: left(0.32), 60: left(0.13), 80: left(0.03), 100: left(0) }).duration(TURN_MS);
+};
+
 // Where the app opens: the current month, swiped sideways to the others.
 export default function CalendarScreen() {
   const { colors } = useTheme();
@@ -49,7 +58,8 @@ export default function CalendarScreen() {
   const list = useRef<FlatList<number>>(null);
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const [page, setPage] = useState(MONTHS_BACK);
-  const [listKey, setListKey] = useState(0);
+  // "Today" was pressed: how many times, and the month it was pressed on while that one slides away.
+  const [turn, setTurn] = useState<{ count: number; left: number | null; from: 1 | -1 }>({ count: 0, left: null, from: 1 });
 
   const firstDay = user?.settings.firstDayOfWeek ?? 1;
   const currency = user?.baseCurrency ?? "USD";
@@ -67,12 +77,19 @@ export default function CalendarScreen() {
     setPage(next);
   };
 
-  // A new list that starts at this month. Scrolling the old one there fails while a swipe is still settling: the swipe
-  // wins and leaves the calendar on some month on the way.
+  // One page is turned, however far this month is: a new list that starts at it slides in, and the month that was open
+  // slides out. Scrolling the old list there fails while a swipe is still settling: the swipe wins and leaves the calendar
+  // on some month on the way.
   const goToToday = () => {
+    setTurn({ count: turn.count + 1, left: page, from: page < MONTHS_BACK ? 1 : -1 });
     setPage(MONTHS_BACK);
-    setListKey((key) => key + 1);
   };
+
+  useEffect(() => {
+    if (turn.left === null) return;
+    const timer = setTimeout(() => setTurn((current) => ({ ...current, left: null })), TURN_MS + 50);
+    return () => clearTimeout(timer);
+  }, [turn]);
 
   useArrowKeys((step) => goTo(page + step));
 
@@ -131,30 +148,37 @@ export default function CalendarScreen() {
         </View>
 
         <View
-          style={{ flexGrow: 1, minHeight: MIN_MONTH_HEIGHT, marginHorizontal: spacing.sm }}
+          style={{ flexGrow: 1, minHeight: MIN_MONTH_HEIGHT, marginHorizontal: spacing.sm, overflow: "hidden" }}
           onLayout={({ nativeEvent: { layout } }) => setSize({ width: wholePixels(layout.width), height: wholePixels(layout.height) })}
         >
           {width > 0 && (
-            <FlatList
-              // Another width (rotation, a folded phone) needs every page measured again.
-              key={`${width}-${listKey}`}
-              ref={list}
-              data={PAGES}
-              keyExtractor={String}
-              renderItem={renderMonth}
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              initialScrollIndex={page}
-              getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
-              initialNumToRender={1}
-              maxToRenderPerBatch={2}
-              windowSize={3}
-              onScroll={onScroll}
-              scrollEventThrottle={16}
-              // Outside the layout: its own height must not keep the calendar from shrinking.
-              style={{ position: "absolute", top: 0, left: 0, width, height }}
-            />
+            <Animated.View key={turn.count} entering={turn.count ? turnFrom(turn.from * width) : undefined} style={{ position: "absolute", top: 0, left: 0, width, height }}>
+              {turn.left !== null && (
+                <View pointerEvents="none" style={{ position: "absolute", top: 0, left: -turn.from * width, width, height }}>
+                  {renderMonth({ item: turn.left })}
+                </View>
+              )}
+              <FlatList
+                // Another width (rotation, a folded phone) needs every page measured again.
+                key={width}
+                ref={list}
+                data={PAGES}
+                keyExtractor={String}
+                renderItem={renderMonth}
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                initialScrollIndex={page}
+                getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
+                initialNumToRender={1}
+                maxToRenderPerBatch={2}
+                windowSize={3}
+                onScroll={onScroll}
+                scrollEventThrottle={16}
+                // Outside the layout: its own height must not keep the calendar from shrinking.
+                style={{ position: "absolute", top: 0, left: 0, width, height }}
+              />
+            </Animated.View>
           )}
         </View>
       </View>
