@@ -36,7 +36,8 @@ export function Bars({ items, format }: Props) {
   const [picked, setPicked] = useState<string | null>(null);
   const highest = Math.max(...items.map((item) => item.value));
   const step = axisStep(highest);
-  const max = Math.max(1, Math.ceil(highest / step)) * step;
+  // With nothing to show the lines stay, but only the zero is named.
+  const max = highest > 0 ? Math.ceil(highest / step) * step : 4;
   const ticks = Array.from({ length: Math.round(max / step) + 1 }, (_, index) => max - index * step);
   const active = items.find((item) => item.key === picked);
   const hasYears = items.some((item) => item.axisYear);
@@ -61,7 +62,7 @@ export function Bars({ items, format }: Props) {
           {ticks.map((tick) => (
             <View key={tick} style={{ height: 0, justifyContent: "center" }}>
               <AppText variant="caption" secondary style={{ flexShrink: 0, fontSize: 11, lineHeight: 14 }}>
-                {tick === 0 ? "0" : format(tick, max)}
+                {tick === 0 ? "0" : highest > 0 ? format(tick, max) : ""}
               </AppText>
             </View>
           ))}
@@ -126,10 +127,10 @@ export function Bars({ items, format }: Props) {
   );
 }
 
-export function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
+export function ChartCard({ title, grow, children }: { title: string; grow?: boolean; children: React.ReactNode }) {
   const { colors } = useTheme();
   return (
-    <View style={{ gap: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface }}>
+    <View style={{ flexGrow: grow ? 1 : 0, gap: spacing.md, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface }}>
       <AppText variant="heading">{title}</AppText>
       {children}
     </View>
