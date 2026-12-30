@@ -406,5 +406,11 @@
   "data.importFound": "Θα προστεθούν: καταχωρίσεις – {{entries}}, δικά σας ποτά – {{drinks}}, σημειώσεις – {{notes}}. Όσα έχετε ήδη δεν αλλάζουν",
   "data.importNothing": "Όλα όσα περιέχει το αρχείο υπάρχουν ήδη εδώ",
   "data.importBadFile": "Αυτό δεν είναι αρχείο AlcoList",
-  "data.imported": "Τα δεδομένα προστέθηκαν"
+  "data.imported": "Τα δεδομένα προστέθηκαν",
+  "data.excel": "Εξαγωγή σε Excel",
+  "data.excelHint": "Πίνακας με όλες τις καταχωρίσεις και τις σημειώσεις",
+  "common.date": "Ημερομηνία",
+  "common.currency": "Νόμισμα",
+  "common.notes": "Σημειώσεις",
+  "common.drink": "Ποτό"
 }

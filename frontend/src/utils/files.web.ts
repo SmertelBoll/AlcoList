@@ -3,8 +3,8 @@ export const canUseFiles = true;
 const MAX_BYTES = 50 * 1024 * 1024;
 
 // Into the device's downloads.
-export const saveFile = (name: string, text: string) => {
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+export const saveFile = (name: string, content: string | Uint8Array, type: string) => {
+  const url = URL.createObjectURL(new Blob([content as BlobPart], { type }));
   const link = document.createElement("a");
   link.href = url;
   link.download = name;

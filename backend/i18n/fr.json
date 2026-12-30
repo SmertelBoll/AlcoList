@@ -408,5 +408,11 @@
   "data.importFound": "À ajouter : entrées – {{entries}}, boissons personnelles – {{drinks}}, notes – {{notes}}. Ce que vous avez déjà ne change pas",
   "data.importNothing": "Tout le contenu de ce fichier est déjà ici",
   "data.importBadFile": "Ce n'est pas un fichier AlcoList",
-  "data.imported": "Données ajoutées"
+  "data.imported": "Données ajoutées",
+  "data.excel": "Exporter vers Excel",
+  "data.excelHint": "Un tableau de toutes les entrées et notes",
+  "common.date": "Date",
+  "common.currency": "Devise",
+  "common.notes": "Notes",
+  "common.drink": "Boisson"
 }

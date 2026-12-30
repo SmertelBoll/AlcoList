@@ -406,5 +406,11 @@
   "data.importFound": "Läggs till: poster – {{entries}}, egna drycker – {{drinks}}, anteckningar – {{notes}}. Det du redan har ändras inte",
   "data.importNothing": "Allt i filen finns redan här",
   "data.importBadFile": "Det här är inte en AlcoList-fil",
-  "data.imported": "Data tillagda"
+  "data.imported": "Data tillagda",
+  "data.excel": "Exportera till Excel",
+  "data.excelHint": "En tabell med alla poster och anteckningar",
+  "common.date": "Datum",
+  "common.currency": "Valuta",
+  "common.notes": "Anteckningar",
+  "common.drink": "Dryck"
 }

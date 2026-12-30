@@ -406,5 +406,11 @@
   "data.importFound": "Hozzáadásra kerül: bejegyzések – {{entries}}, saját italok – {{drinks}}, jegyzetek – {{notes}}. A meglévő adatok nem változnak",
   "data.importNothing": "A fájlban lévő minden adat már itt van",
   "data.importBadFile": "Ez nem AlcoList-fájl",
-  "data.imported": "Adatok hozzáadva"
+  "data.imported": "Adatok hozzáadva",
+  "data.excel": "Exportálás Excelbe",
+  "data.excelHint": "Táblázat az összes bejegyzéssel és jegyzettel",
+  "common.date": "Dátum",
+  "common.currency": "Pénznem",
+  "common.notes": "Jegyzetek",
+  "common.drink": "Ital"
 }

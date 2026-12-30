@@ -406,5 +406,11 @@
   "data.importFound": "जोड़ा जाएगा: प्रविष्टियाँ – {{entries}}, अपने पेय – {{drinks}}, नोट – {{notes}}। जो पहले से है वह नहीं बदलेगा",
   "data.importNothing": "इस फ़ाइल का सब कुछ यहाँ पहले से है",
   "data.importBadFile": "यह AlcoList की फ़ाइल नहीं है",
-  "data.imported": "डेटा जोड़ा गया"
+  "data.imported": "डेटा जोड़ा गया",
+  "data.excel": "Excel में निर्यात करें",
+  "data.excelHint": "सभी प्रविष्टियों और नोट की तालिका",
+  "common.date": "तारीख",
+  "common.currency": "मुद्रा",
+  "common.notes": "नोट",
+  "common.drink": "पेय"
 }

@@ -1,15 +1,19 @@
 import { startServiceWorker } from "./serviceWorker";
 
 // The page behind the app and the phone's status bar take the app's own background, whichever theme is chosen in it.
-export const paintPage = (background: string, text: string) => {
+export const paintPage = (background: string, text: string, dark: boolean) => {
   document.documentElement.style.setProperty("--text", text);
   document.body.style.backgroundColor = background;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", background);
+  // Android paints the bar under an installed site with the manifest's theme_color, the colour of our own bottom bar. It
+  // is one colour per manifest, so each theme has its own; the phone takes the new one a while after a change of theme.
+  const manifest = dark ? "/manifest.webmanifest" : "/manifest-light.webmanifest";
+  const link = document.querySelector('link[rel="manifest"]');
+  if (link && link.getAttribute("href") !== manifest) link.setAttribute("href", manifest);
 };
 
 // What the browser continues around the page (Chrome under the phone's buttons): the colour of the bar at the bottom,
-// while a screen has one. An installed site can't choose it on Android: there it is the manifest's theme_color, one for
-// both themes, so the manifest has none and Android takes white or black by the phone's own theme.
+// while a screen has one.
 export const paintEdge = (color: string | null) => {
   document.documentElement.style.backgroundColor = color ?? "";
 };

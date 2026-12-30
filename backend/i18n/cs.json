@@ -410,5 +410,11 @@
   "data.importFound": "Bude přidáno: záznamy – {{entries}}, vlastní nápoje – {{drinks}}, poznámky – {{notes}}. Co už máte, zůstane beze změny",
   "data.importNothing": "Vše z tohoto souboru už tu je",
   "data.importBadFile": "Toto není soubor AlcoList",
-  "data.imported": "Data přidána"
+  "data.imported": "Data přidána",
+  "data.excel": "Exportovat do Excelu",
+  "data.excelHint": "Tabulka všech záznamů a poznámek",
+  "common.date": "Datum",
+  "common.currency": "Měna",
+  "common.notes": "Poznámky",
+  "common.drink": "Nápoj"
 }

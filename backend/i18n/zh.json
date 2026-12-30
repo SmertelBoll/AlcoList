@@ -404,5 +404,11 @@
   "data.importFound": "将添加：记录 – {{entries}}，自定义饮品 – {{drinks}}，备注 – {{notes}}。已有内容保持不变",
   "data.importNothing": "此文件中的内容均已存在",
   "data.importBadFile": "这不是 AlcoList 文件",
-  "data.imported": "数据已添加"
+  "data.imported": "数据已添加",
+  "data.excel": "导出到 Excel",
+  "data.excelHint": "包含所有记录和备注的表格",
+  "common.date": "日期",
+  "common.currency": "货币",
+  "common.notes": "备注",
+  "common.drink": "饮品"
 }

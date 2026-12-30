@@ -414,5 +414,11 @@
   "data.importFound": "ستتم الإضافة: السجلات – {{entries}}، مشروباتك – {{drinks}}، الملاحظات – {{notes}}. ما لديك بالفعل يبقى كما هو",
   "data.importNothing": "كل ما في هذا الملف موجود هنا بالفعل",
   "data.importBadFile": "هذا ليس ملف AlcoList",
-  "data.imported": "تمت إضافة البيانات"
+  "data.imported": "تمت إضافة البيانات",
+  "data.excel": "تصدير إلى Excel",
+  "data.excelHint": "جدول بجميع السجلات والملاحظات",
+  "common.date": "التاريخ",
+  "common.currency": "العملة",
+  "common.notes": "الملاحظات",
+  "common.drink": "المشروب"
 }

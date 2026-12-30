@@ -410,5 +410,11 @@
   "data.importFound": "Буде додано: записів – {{entries}}, власних напоїв – {{drinks}}, нотаток – {{notes}}. Те, що вже є, не зміниться",
   "data.importNothing": "Усе з цього файлу тут уже є",
   "data.importBadFile": "Це не файл AlcoList",
-  "data.imported": "Дані додано"
+  "data.imported": "Дані додано",
+  "data.excel": "Вивантажити в Excel",
+  "data.excelHint": "Таблиця з усіма записами й нотатками",
+  "common.date": "Дата",
+  "common.currency": "Валюта",
+  "common.notes": "Нотатки",
+  "common.drink": "Напій"
 }

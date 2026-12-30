@@ -406,5 +406,11 @@
   "data.importFound": "Tilføjes: registreringer – {{entries}}, egne drikke – {{drinks}}, noter – {{notes}}. Det, du allerede har, ændres ikke",
   "data.importNothing": "Alt i denne fil er her allerede",
   "data.importBadFile": "Dette er ikke en AlcoList-fil",
-  "data.imported": "Data tilføjet"
+  "data.imported": "Data tilføjet",
+  "data.excel": "Eksportér til Excel",
+  "data.excelHint": "En tabel med alle registreringer og noter",
+  "common.date": "Dato",
+  "common.currency": "Valuta",
+  "common.notes": "Noter",
+  "common.drink": "Drik"
 }

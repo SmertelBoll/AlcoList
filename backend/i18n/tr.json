@@ -406,5 +406,11 @@
   "data.importFound": "Eklenecek: kayıtlar – {{entries}}, kendi içecekleriniz – {{drinks}}, notlar – {{notes}}. Mevcut verileriniz değişmez",
   "data.importNothing": "Bu dosyadaki her şey zaten burada",
   "data.importBadFile": "Bu bir AlcoList dosyası değil",
-  "data.imported": "Veriler eklendi"
+  "data.imported": "Veriler eklendi",
+  "data.excel": "Excel'e aktar",
+  "data.excelHint": "Tüm kayıtların ve notların tablosu",
+  "common.date": "Tarih",
+  "common.currency": "Para birimi",
+  "common.notes": "Notlar",
+  "common.drink": "İçecek"
 }

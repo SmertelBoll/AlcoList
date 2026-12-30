@@ -1,7 +1,8 @@
 import { BUILTIN_DRINKS } from "@/constants/drinks";
 import { GLASSES } from "@/constants/glasses";
-import { parseLocalDate, toLocalDate } from "@/utils/dates";
+import { compareIso, parseLocalDate, toLocalDate } from "@/utils/dates";
 import { newId } from "@/utils/id";
+import { buildXlsx, type Cell } from "@/utils/xlsx";
 import { DRINK_NAME_MAX, saveDayNote } from "./drinks";
 import { keepPhoto } from "./disk";
 import { photoSource } from "./photos";
@@ -51,6 +52,21 @@ export const exportData = async () => {
   const dayNotes: FileNote[] = getSnapshot("dayNotes").flatMap(({ date, text }) => (text ? [{ date, text }] : []));
   const text = JSON.stringify({ app: APP, version: VERSION, exportedAt: new Date().toISOString(), drinks, entries, dayNotes }, null, 1);
   return { text, missingPhotos };
+};
+
+// A table to look at and count in, not to import back: a row per entry, and the days' notes on a second sheet.
+export const exportToExcel = (t: (key: string) => string, nameOf: (drinkId: string) => string) => {
+  const entries = [...getSnapshot("entries")].sort((a, b) => compareIso(a.date, b.date) || compareIso(a.clientCreatedAt, b.clientCreatedAt));
+  const notes = getSnapshot("dayNotes").filter((note) => note.text).sort((a, b) => compareIso(a.date, b.date));
+  const entryRows: Cell[][] = [
+    [t("common.date"), t("common.drink"), `${t("entry.volume")}, ${t("entry.ml")}`, t("entry.abv"), t("entry.price"), t("common.currency"), t("entry.note")],
+    ...entries.map((entry) => [{ day: entry.date }, nameOf(entry.drinkId), entry.volume, entry.abv, entry.price / 100, entry.currency, entry.note]),
+  ];
+  const noteRows: Cell[][] = [[t("common.date"), t("entry.note")], ...notes.map((note) => [{ day: note.date }, note.text])];
+  return buildXlsx([
+    { name: t("nav.calendar"), rows: entryRows, widths: [12, 24, 12, 10, 10, 10, 50] },
+    { name: t("common.notes"), rows: noteRows, widths: [12, 80] },
+  ]);
 };
 
 // --- import -------------------------------------------------------------------------------------------------------

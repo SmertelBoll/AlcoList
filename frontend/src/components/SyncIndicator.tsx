@@ -47,7 +47,7 @@ export function SyncIndicator() {
       onPress={() => requestSync()}
       accessibilityRole="button"
       accessibilityHint={t("sync.retry")}
-      style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, padding: spacing.md }}
+      style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm }}
     >
       {status === "syncing" ? (
         <ActivityIndicator size="small" color={colors.textSecondary} />

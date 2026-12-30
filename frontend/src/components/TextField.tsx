@@ -58,6 +58,8 @@ export function TextField({ ref, label, error, hint, secure, onFocus, onBlur, st
           style={[
             {
               flex: 1,
+              // A browser's field doesn't get narrower than its own 20 letters by itself, and pushed the eye out.
+              minWidth: 0,
               minHeight: 48,
               paddingHorizontal: spacing.md,
               color: colors.text,

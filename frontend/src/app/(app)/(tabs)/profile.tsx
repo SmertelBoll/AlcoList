@@ -8,10 +8,10 @@ import { ApiError, api } from "@/api/client";
 import type { User, UserPatch } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 import { AVATAR_ICON_SECTIONS } from "@/constants/appearance";
-import { lookOf } from "@/data/drinks";
+import { lookOf, useDrinks } from "@/data/drinks";
 import { useCollection } from "@/data/hooks";
 import { setMeta, wipeLocal } from "@/data/store";
-import { exportData, planImport, runImport } from "@/data/transfer";
+import { exportData, exportToExcel, planImport, runImport } from "@/data/transfer";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useLanguageOptions } from "@/i18n/languages";
 import { useTheme, type ThemeMode } from "@/theme/ThemeProvider";
@@ -19,6 +19,7 @@ import { radius, spacing } from "@/theme/tokens";
 import { useCurrencyOptions, usePinnedCurrencies } from "@/utils/currency";
 import { capitalize, todayLocal, weekdayNames } from "@/utils/dates";
 import { canUseFiles, pickFile, saveFile } from "@/utils/files";
+import { XLSX_MIME } from "@/utils/xlsx";
 import { KEYBOARD_GAP } from "@/utils/keyboard";
 import { useDialog } from "@/components/AppDialog";
 import { AppText } from "@/components/AppText";
@@ -51,6 +52,7 @@ export default function ProfileScreen() {
   const { user, updateMe, acceptUser, signOut, deleteAccount } = useAuth();
   const { openOwnDrink } = useSheet();
   const ownDrinks = useCollection("drinks").filter((drink) => !drink.hidden);
+  const drinks = useDrinks();
   const languages = useLanguageOptions(user?.language);
   const currencies = useCurrencyOptions();
   const pinned = usePinnedCurrencies();
@@ -114,8 +116,16 @@ export default function ProfileScreen() {
   const exportFile = async () => {
     try {
       const { text, missingPhotos } = await whileBlocking(t("data.export"), exportData);
-      saveFile(`alcolist-${todayLocal()}.json`, text);
+      saveFile(`alcolist-${todayLocal()}.json`, text, "application/json");
       if (missingPhotos) toast.show(t("data.exportNoPhotos"));
+    } catch (error) {
+      showError(error);
+    }
+  };
+
+  const exportExcel = () => {
+    try {
+      saveFile(`alcolist-${todayLocal()}.xlsx`, exportToExcel(t, (id) => drinks.get(id).name), XLSX_MIME);
     } catch (error) {
       showError(error);
     }
@@ -126,11 +136,11 @@ export default function ProfileScreen() {
     if (text === null) return;
     const plan = planImport(text);
     if (!plan) return toast.show(t("data.importBadFile"), { kind: "error" });
-    const { drinks, entries, dayNotes } = plan;
-    if (!drinks.length && !entries.length && !dayNotes.length) return toast.show(t("data.importNothing"));
+    const { entries, dayNotes } = plan;
+    if (!plan.drinks.length && !entries.length && !dayNotes.length) return toast.show(t("data.importNothing"));
     const ok = await dialog.confirm({
       title: t("data.import"),
-      message: t("data.importFound", { entries: entries.length, drinks: drinks.length, notes: dayNotes.length }),
+      message: t("data.importFound", { entries: entries.length, drinks: plan.drinks.length, notes: dayNotes.length }),
       confirmText: t("common.add"),
     });
     if (!ok) return;
@@ -158,7 +168,7 @@ export default function ProfileScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScreenHeader title={t("nav.profile")} left="none" />
       <KeyboardAwareScrollView bottomOffset={KEYBOARD_GAP} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: spacing.md, gap: spacing.lg }}>
-        <View style={{ alignItems: "center", gap: spacing.sm, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg }}>
+        <View style={{ alignItems: "center", gap: spacing.sm, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, paddingBottom: draft ? spacing.lg : spacing.sm }}>
           <Avatar icon={draft?.icon ?? user.avatar.icon} color={draft?.color ?? user.avatar.color} size={88} />
           <AppText variant="title" style={{ textAlign: "center" }}>
             {draft?.name.trim() || user.name}
@@ -245,6 +255,7 @@ export default function ProfileScreen() {
             <>
               <SettingsLink icon="tray-arrow-down" label={t("data.export")} hint={t("data.exportHint")} onPress={exportFile} />
               <SettingsLink icon="tray-arrow-up" label={t("data.import")} hint={t("data.importHint")} onPress={importFile} />
+              <SettingsLink icon="microsoft-excel" label={t("data.excel")} hint={t("data.excelHint")} onPress={exportExcel} />
             </>
           )}
           <SettingsLink icon="delete-sweep-outline" label={t("data.delete")} hint={t("data.deleteHint")} onPress={removeData} danger />

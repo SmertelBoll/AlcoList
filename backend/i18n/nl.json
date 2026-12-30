@@ -406,5 +406,11 @@
   "data.importFound": "Wordt toegevoegd: items – {{entries}}, eigen drankjes – {{drinks}}, notities – {{notes}}. Wat je al hebt, blijft ongewijzigd",
   "data.importNothing": "Alles in dit bestand staat hier al",
   "data.importBadFile": "Dit is geen AlcoList-bestand",
-  "data.imported": "Gegevens toegevoegd"
+  "data.imported": "Gegevens toegevoegd",
+  "data.excel": "Exporteren naar Excel",
+  "data.excelHint": "Een tabel met alle items en notities",
+  "common.date": "Datum",
+  "common.currency": "Valuta",
+  "common.notes": "Notities",
+  "common.drink": "Drankje"
 }

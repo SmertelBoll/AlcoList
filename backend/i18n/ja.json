@@ -404,5 +404,11 @@
   "data.importFound": "追加される項目: 記録 – {{entries}}、自分の飲み物 – {{drinks}}、メモ – {{notes}}。既存のデータは変わりません",
   "data.importNothing": "このファイルの内容はすべて登録済みです",
   "data.importBadFile": "AlcoListのファイルではありません",
-  "data.imported": "データを追加しました"
+  "data.imported": "データを追加しました",
+  "data.excel": "Excelに書き出す",
+  "data.excelHint": "すべての記録とメモの表",
+  "common.date": "日付",
+  "common.currency": "通貨",
+  "common.notes": "メモ",
+  "common.drink": "飲み物"
 }

@@ -406,5 +406,11 @@
   "data.importFound": "Lisätään: merkintöjä – {{entries}}, omia juomia – {{drinks}}, muistiinpanoja – {{notes}}. Nykyiset tiedot säilyvät ennallaan",
   "data.importNothing": "Kaikki tämän tiedoston tiedot ovat jo täällä",
   "data.importBadFile": "Tämä ei ole AlcoList-tiedosto",
-  "data.imported": "Tiedot lisätty"
+  "data.imported": "Tiedot lisätty",
+  "data.excel": "Vie Exceliin",
+  "data.excelHint": "Taulukko kaikista merkinnöistä ja muistiinpanoista",
+  "common.date": "Päivämäärä",
+  "common.currency": "Valuutta",
+  "common.notes": "Muistiinpanot",
+  "common.drink": "Juoma"
 }

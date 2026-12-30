@@ -67,8 +67,8 @@ function UserScopedProviders({ ready, children }: { ready: boolean; children: Re
 
 // The whole width of a phone; on a laptop, a column in the middle.
 function Column({ children }: { children: ReactNode }) {
-  const { colors } = useTheme();
-  useEffect(() => paintPage(colors.background, colors.text), [colors.background, colors.text]);
+  const { colors, scheme } = useTheme();
+  useEffect(() => paintPage(colors.background, colors.text, scheme === "dark"), [colors.background, colors.text, scheme]);
   if (Platform.OS !== "web") return children;
   return <View style={{ flex: 1, width: "100%", maxWidth: COLUMN_WIDTH, alignSelf: "center" }}>{children}</View>;
 }

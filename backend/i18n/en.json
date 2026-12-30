@@ -406,5 +406,11 @@
   "data.importFound": "To be added: entries – {{entries}}, own drinks – {{drinks}}, notes – {{notes}}. What you already have stays as it is",
   "data.importNothing": "Everything in this file is already here",
   "data.importBadFile": "This isn't an AlcoList file",
-  "data.imported": "Data added"
+  "data.imported": "Data added",
+  "data.excel": "Export to Excel",
+  "data.excelHint": "A table of all entries and notes",
+  "common.date": "Date",
+  "common.currency": "Currency",
+  "common.notes": "Notes",
+  "common.drink": "Drink"
 }
