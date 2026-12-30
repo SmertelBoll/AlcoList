@@ -11,6 +11,7 @@ import { radius, spacing } from "@/theme/tokens";
 import { capitalize, formatMonthName, formatShortDay, parseLocalDate, weekdayNames } from "@/utils/dates";
 import { formatMoney } from "@/utils/money";
 import { currentPeriod, formatPeriod, isLatestPeriod, shiftPeriod, type PeriodRange } from "@/utils/periods";
+import { useKeptScroll } from "@/utils/useKeptScroll";
 import { useToday } from "@/utils/useToday";
 import { formatVolume } from "@/utils/volume";
 import { AppText } from "@/components/AppText";
@@ -40,6 +41,7 @@ export default function StatsScreen() {
 
   const [span, setSpan] = useState<Span>("month");
   const [choosing, setChoosing] = useState(false);
+  const keptScroll = useKeptScroll();
   // The chosen dates, or a period moved to with the arrows or a swipe. null: the period that includes today.
   const [moved, setMoved] = useState<PeriodRange | null>(null);
 
@@ -109,7 +111,7 @@ export default function StatsScreen() {
         </View>
       </ScreenHeader>
 
-      <ScrollView contentContainerStyle={{ padding: spacing.md, gap: spacing.sm, paddingBottom: spacing.lg }}>
+      <ScrollView {...keptScroll} contentContainerStyle={{ padding: spacing.md, gap: spacing.sm, paddingBottom: spacing.lg }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.lg, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surface }}>
           <ShareRing share={stats.share} label={t("stats.daysDrank")} />
           <View style={{ flex: 1, gap: spacing.md }}>
