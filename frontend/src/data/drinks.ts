@@ -4,7 +4,7 @@ import type { DrinkLook } from "@/components/DrinkIcon";
 import { useI18n } from "@/i18n/I18nProvider";
 import { compareIso, parseLocalDate, todayLocal } from "@/utils/dates";
 import { useCollection } from "./hooks";
-import { getSnapshot, removeEntity, saveEntity } from "./store";
+import { getSnapshot, saveEntity } from "./store";
 import type { Drink, Entry, Level } from "./types";
 
 export const DRINK_NAME_MAX = 30;
@@ -101,11 +101,9 @@ export const daySummary = (entries: Entry[]): { drinkId: string; level: Level } 
 
 export const saveDrink = (drink: Drink) => saveEntity("drinks", drink);
 
-// A drink some entries use is only hidden, so the calendar and statistics keep its name and icon.
-export const removeDrink = (drink: Drink) =>
-  getSnapshot("entries").some((entry) => entry.drinkId === drink.id)
-    ? saveEntity("drinks", { ...drink, hidden: true })
-    : removeEntity("drinks", drink.id);
+// A removed drink is only hidden, so the calendar and statistics keep its name and icon. Always, even when no entry here
+// uses it: another phone may have one that hasn't arrived yet.
+export const removeDrink = (drink: Drink) => saveEntity("drinks", { ...drink, hidden: true });
 
 // One note per day and user: the id is made of both, so two phones write the same record. An emptied note is saved as
 // empty text, not deleted: the server doesn't let a deleted id come back.

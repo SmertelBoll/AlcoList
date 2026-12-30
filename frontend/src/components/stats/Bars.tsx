@@ -9,6 +9,8 @@ export type BarItem = {
   value: number;
   // Under the bar; empty for the ones skipped to keep the axis readable.
   axis: string;
+  // A second line under it, for the year.
+  axisYear?: string;
   // What a tap on the bar shows: which one it is and its value.
   title: string;
   text: string;
@@ -37,6 +39,7 @@ export function Bars({ items, format }: Props) {
   const max = Math.max(1, Math.ceil(highest / step)) * step;
   const ticks = Array.from({ length: Math.round(max / step) + 1 }, (_, index) => max - index * step);
   const active = items.find((item) => item.key === picked);
+  const hasYears = items.some((item) => item.axisYear);
   const gap = items.length > 14 ? 2 : 6;
 
   return (
@@ -100,13 +103,18 @@ export function Bars({ items, format }: Props) {
           </View>
           <View style={{ flexDirection: "row", paddingTop: 6 }}>
             {items.map((item) => (
-              // Wider than its column, so a number on a narrow one isn't cut.
-              <View key={item.key} style={{ flex: 1, alignItems: "center", height: 16 }}>
-                {item.axis ? (
-                  <View style={{ position: "absolute", width: 44 }}>
-                    <AppText variant="caption" secondary numberOfLines={1} style={{ textAlign: "center", fontSize: 11 }}>
-                      {item.axis}
+              // Wider than its column, so a name under a narrow one isn't cut.
+              <View key={item.key} style={{ flex: 1, alignItems: "center", height: hasYears ? 30 : 16 }}>
+                {item.axis || item.axisYear ? (
+                  <View style={{ position: "absolute", width: 56 }}>
+                    <AppText variant="caption" secondary numberOfLines={1} style={{ textAlign: "center", fontSize: 11, lineHeight: 15 }}>
+                      {item.axis || "\u00A0"}
                     </AppText>
+                    {item.axisYear ? (
+                      <AppText variant="caption" secondary numberOfLines={1} style={{ textAlign: "center", fontSize: 11, lineHeight: 15 }}>
+                        {item.axisYear}
+                      </AppText>
+                    ) : null}
                   </View>
                 ) : null}
               </View>

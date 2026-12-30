@@ -266,8 +266,10 @@ export default function ProfileScreen() {
           <SettingsLink icon="cellphone-link" label={t("sessions.title")} hint={t("sessions.hint")} onPress={() => router.push("/sessions")} />
         </SettingsCard>
 
-        <Button title={t("profile.logout")} icon="logout" variant="secondary" onPress={logout} />
-        <Button title={t("profile.deleteAccount")} icon="delete-outline" variant="danger" onPress={removeAccount} loading={deleting} />
+        <View style={{ gap: spacing.sm }}>
+          <Button title={t("profile.logout")} icon="logout" variant="secondary" onPress={logout} />
+          <Button title={t("profile.deleteAccount")} icon="delete-outline" variant="danger" onPress={removeAccount} loading={deleting} />
+        </View>
 
         <AppText variant="caption" secondary style={{ textAlign: "center" }}>
           AlcoList {Application.nativeApplicationVersion ?? ""}

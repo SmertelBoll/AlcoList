@@ -56,19 +56,27 @@ export default function StatsScreen() {
   const money = (minor: number) => formatMoney(Math.round(minor / 100) * 100, currency, lang);
 
   const weekdayShort = weekdayNames(lang, firstDay);
+  // Names under the bars: at most six words side by side, whatever the language. Years stand on their own line under the
+  // months, and only when the bars belong to more than one.
+  const wordEvery = Math.ceil(buckets.length / 6);
+  const years = new Set(buckets.map((bucket) => bucket.start.slice(0, 4))).size;
   const bucketNames = (bucket: Bucket, index: number) => {
     const date = parseLocalDate(bucket.start);
-    if (bucket.key.length === 4) return { axis: bucket.key, title: bucket.key };
+    const year = date.getFullYear();
+    if (bucket.key.length === 4) return { axis: index % wordEvery === 0 ? bucket.key : "", title: bucket.key };
     if (bucket.key.length === 7) {
-      const every = Math.ceil(buckets.length / 12);
-      const name = formatMonthName(date.getFullYear(), date.getMonth(), lang);
-      // The month's number: short names of twelve months don't fit side by side in every language.
-      return { axis: index % every === 0 ? String(date.getMonth() + 1) : "", title: `${name} ${date.getFullYear()}` };
+      const january = date.getMonth() === 0;
+      // The first bar's year is left out right before a January, where there's no room for both.
+      const showYear = years > 1 && (january || (index === 0 && date.getMonth() < 10));
+      return {
+        axis: index % wordEvery === 0 ? formatMonthName(year, date.getMonth(), lang, "short") : "",
+        axisYear: showYear ? String(year) : "",
+        title: `${formatMonthName(year, date.getMonth(), lang)} ${year}`,
+      };
     }
     const title = formatShortDay(bucket.start, lang);
     if (range.kind === "week") return { axis: weekdayShort[index], title };
-    // Any dates: the days' own numbers, about eight of them.
-    if (range.kind === "custom") return { axis: index % Math.ceil(buckets.length / 8) === 0 ? String(date.getDate()) : "", title };
+    if (range.kind === "custom") return { axis: index % wordEvery === 0 ? title : "", title };
     return { axis: index === 0 || (index + 1) % 5 === 0 ? String(index + 1) : "", title };
   };
 
