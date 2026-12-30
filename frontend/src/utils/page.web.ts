@@ -1,7 +1,8 @@
 import { startServiceWorker } from "./serviceWorker";
 
 // The page behind the app and the phone's status bar take the app's own background, whichever theme is chosen in it.
-export const paintPage = (background: string) => {
+export const paintPage = (background: string, text: string) => {
+  document.documentElement.style.setProperty("--text", text);
   document.body.style.backgroundColor = background;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", background);
 };

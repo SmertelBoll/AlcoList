@@ -38,6 +38,16 @@
         scrollbar-width: thin;
         scrollbar-color: rgba(128, 128, 128, 0.6) transparent;
       }
+      /* Fields the browser filled in: its own pale blue is cut down to the letters, and the letters take the app's
+         colour (--text, set by src/utils/page.web.ts). */
+      input:autofill,
+      input:autofill:hover,
+      input:autofill:focus {
+        -webkit-background-clip: text !important;
+        background-clip: text !important;
+        -webkit-text-fill-color: var(--text) !important;
+        caret-color: var(--text);
+      }
       /* The logo until the app is ready. */
       .opening {
         width: 112px;

@@ -66,12 +66,12 @@ export const useRankedDrinks = () => {
 
 const newestFirst = (a: Entry, b: Entry) => compareIso(b.date, a.date) || compareIso(b.clientCreatedAt, a.clientCreatedAt);
 
-// What a new entry of this drink starts with: the same as the last time, or usual values the first time.
+// What a new entry of this drink starts with: the same as the last time, or a medium glass and usual values the first time.
 export const startingValues = (drinkId: string): { level: Level; volume: number | null; abv: number | null } => {
   const last = getSnapshot("entries").filter((entry) => entry.drinkId === drinkId).sort(newestFirst)[0];
   if (last) return { level: last.level, volume: last.volume, abv: last.abv };
   const builtin = BUILTIN_DRINKS.find((drink) => drink.key === drinkId);
-  return { level: 3, volume: builtin?.volume ?? null, abv: builtin?.abv ?? null };
+  return { level: 2, volume: builtin?.volume ?? null, abv: builtin?.abv ?? null };
 };
 
 // Entries by day, in the order they were added.
