@@ -3,7 +3,6 @@ import { Pressable, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { router } from "expo-router";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import * as Application from "expo-application";
 import { ApiError, api } from "@/api/client";
 import type { User, UserPatch } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
@@ -271,8 +270,8 @@ export default function ProfileScreen() {
           <Button title={t("profile.deleteAccount")} icon="delete-outline" variant="danger" onPress={removeAccount} loading={deleting} />
         </View>
 
-        <AppText variant="caption" secondary style={{ textAlign: "center" }}>
-          AlcoList {Application.nativeApplicationVersion ?? ""}
+        <AppText variant="caption" secondary selectable style={{ textAlign: "center" }}>
+          {t("profile.accountId", { id: user.id })}
         </AppText>
       </KeyboardAwareScrollView>
     </View>

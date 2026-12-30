@@ -94,6 +94,7 @@
   "profile.deleteFinalMessage": "Votre compte ne pourra pas être restauré",
   "profile.keep": "Ne pas supprimer",
   "profile.deleted": "Votre compte a été supprimé",
+  "profile.accountId": "ID du compte : {{id}}",
   "common.delete": "Supprimer",
   "common.add": "Ajouter",
   "amount.invalid": "Saisissez un montant valide",

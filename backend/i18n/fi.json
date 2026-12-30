@@ -92,6 +92,7 @@
   "profile.deleteFinalMessage": "Tiliä ei voi palauttaa",
   "profile.keep": "Älä poista",
   "profile.deleted": "Tilisi poistettiin",
+  "profile.accountId": "Tilin tunnus: {{id}}",
   "common.delete": "Poista",
   "common.add": "Lisää",
   "amount.invalid": "Anna kelvollinen summa",

@@ -92,6 +92,7 @@
   "profile.deleteFinalMessage": "Hesabınız geri yüklenemez",
   "profile.keep": "Silme",
   "profile.deleted": "Hesabınız silindi",
+  "profile.accountId": "Hesap kimliği: {{id}}",
   "common.delete": "Sil",
   "common.add": "Ekle",
   "amount.invalid": "Geçerli bir tutar girin",

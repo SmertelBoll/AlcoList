@@ -92,6 +92,7 @@
   "profile.deleteFinalMessage": "A fiókod nem állítható vissza",
   "profile.keep": "Ne töröld",
   "profile.deleted": "A fiókod törölve",
+  "profile.accountId": "Fiókazonosító: {{id}}",
   "common.delete": "Törlés",
   "common.add": "Hozzáadás",
   "amount.invalid": "Adj meg érvényes összeget",

@@ -90,6 +90,7 @@
   "profile.deleteFinalMessage": "アカウントは復元できません",
   "profile.keep": "削除しない",
   "profile.deleted": "アカウントを削除しました",
+  "profile.accountId": "アカウントID：{{id}}",
   "common.delete": "削除",
   "common.add": "追加",
   "amount.invalid": "正しい金額を入力してください",

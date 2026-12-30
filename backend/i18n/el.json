@@ -92,6 +92,7 @@
   "profile.deleteFinalMessage": "Ο λογαριασμός σας δεν θα μπορεί να ανακτηθεί",
   "profile.keep": "Να μη διαγραφεί",
   "profile.deleted": "Ο λογαριασμός σας διαγράφηκε",
+  "profile.accountId": "ID λογαριασμού: {{id}}",
   "common.delete": "Διαγραφή",
   "common.add": "Προσθήκη",
   "amount.invalid": "Εισαγάγετε έγκυρο ποσό",

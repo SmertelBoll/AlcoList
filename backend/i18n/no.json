@@ -92,6 +92,7 @@
   "profile.deleteFinalMessage": "Kontoen din kan ikke gjenopprettes",
   "profile.keep": "Ikke slett",
   "profile.deleted": "Kontoen din ble slettet",
+  "profile.accountId": "Konto-ID: {{id}}",
   "common.delete": "Slett",
   "common.add": "Legg til",
   "amount.invalid": "Skriv inn et gyldig beløp",

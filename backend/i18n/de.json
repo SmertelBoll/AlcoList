@@ -92,6 +92,7 @@
   "profile.deleteFinalMessage": "Dein Konto kann nicht wiederhergestellt werden",
   "profile.keep": "Nicht löschen",
   "profile.deleted": "Dein Konto wurde gelöscht",
+  "profile.accountId": "Konto-ID: {{id}}",
   "common.delete": "Löschen",
   "common.add": "Hinzufügen",
   "amount.invalid": "Gib einen gültigen Betrag ein",

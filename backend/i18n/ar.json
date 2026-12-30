@@ -100,6 +100,7 @@
   "profile.deleteFinalMessage": "لا يمكن استعادة حسابك",
   "profile.keep": "عدم الحذف",
   "profile.deleted": "تم حذف حسابك",
+  "profile.accountId": "معرّف الحساب: {{id}}",
   "common.delete": "حذف",
   "common.add": "إضافة",
   "amount.invalid": "أدخل مبلغًا صالحًا",

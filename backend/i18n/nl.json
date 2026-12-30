@@ -92,6 +92,7 @@
   "profile.deleteFinalMessage": "Je account kan niet worden hersteld",
   "profile.keep": "Niet verwijderen",
   "profile.deleted": "Je account is verwijderd",
+  "profile.accountId": "Account-ID: {{id}}",
   "common.delete": "Verwijderen",
   "common.add": "Toevoegen",
   "amount.invalid": "Voer een geldig bedrag in",

@@ -92,6 +92,7 @@
   "profile.deleteFinalMessage": "आपका खाता वापस नहीं लाया जा सकता",
   "profile.keep": "न हटाएँ",
   "profile.deleted": "आपका खाता हटा दिया गया",
+  "profile.accountId": "खाता ID: {{id}}",
   "common.delete": "हटाएँ",
   "common.add": "जोड़ें",
   "amount.invalid": "मान्य राशि दर्ज करें",

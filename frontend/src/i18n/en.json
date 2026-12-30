@@ -92,6 +92,7 @@
   "profile.deleteFinalMessage": "Your account can't be restored",
   "profile.keep": "Don't delete",
   "profile.deleted": "Your account was deleted",
+  "profile.accountId": "Account ID: {{id}}",
   "common.delete": "Delete",
   "common.add": "Add",
   "amount.invalid": "Enter a valid amount",

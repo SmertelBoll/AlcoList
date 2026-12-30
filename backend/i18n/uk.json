@@ -96,6 +96,7 @@
   "profile.deleteFinalMessage": "Акаунт не можна буде відновити",
   "profile.keep": "Не видаляти",
   "profile.deleted": "Акаунт видалено",
+  "profile.accountId": "ID акаунта: {{id}}",
   "common.delete": "Видалити",
   "common.add": "Додати",
   "amount.invalid": "Введіть правильну суму",

@@ -96,6 +96,7 @@
   "profile.deleteFinalMessage": "Účet nebude možné obnovit",
   "profile.keep": "Nemazat",
   "profile.deleted": "Váš účet byl smazán",
+  "profile.accountId": "ID účtu: {{id}}",
   "common.delete": "Smazat",
   "common.add": "Přidat",
   "amount.invalid": "Zadejte platnou částku",

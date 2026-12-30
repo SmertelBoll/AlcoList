@@ -92,6 +92,7 @@
   "profile.deleteFinalMessage": "Ditt konto kan inte återställas",
   "profile.keep": "Radera inte",
   "profile.deleted": "Ditt konto har raderats",
+  "profile.accountId": "Konto-ID: {{id}}",
   "common.delete": "Radera",
   "common.add": "Lägg till",
   "amount.invalid": "Ange ett giltigt belopp",
