@@ -1,10 +1,31 @@
 import { startServiceWorker } from "./serviceWorker";
 
-// The page behind the app and the phone's status bar take the app's own background, whichever theme is chosen in it.
+// The phone's status bar continues whatever is at the top of the screen: the header of the screen that is open, or the
+// app's background where there is none. The latest header is the one on top.
+let pageColor = "";
+const tops: { color: string }[] = [];
+const paintStatusBar = () => {
+  const color = tops.at(-1)?.color ?? pageColor;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", color));
+};
+
+// Returns what to call when this header is gone.
+export const paintTop = (color: string) => {
+  const top = { color };
+  tops.push(top);
+  paintStatusBar();
+  return () => {
+    tops.splice(tops.indexOf(top), 1);
+    paintStatusBar();
+  };
+};
+
+// The page behind the app takes the app's own background, whichever theme is chosen in it.
 export const paintPage = (background: string, text: string, dark: boolean) => {
   document.documentElement.style.setProperty("--text", text);
   document.body.style.backgroundColor = background;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", background);
+  pageColor = background;
+  paintStatusBar();
   // Android paints the bar under an installed site with the manifest's theme_color, the colour of our own bottom bar. It
   // is one colour per manifest, so each theme has its own; the phone takes the new one a while after a change of theme.
   const manifest = dark ? "/manifest.webmanifest" : "/manifest-light.webmanifest";

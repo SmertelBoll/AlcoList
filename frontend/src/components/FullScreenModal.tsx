@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Modal, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
@@ -6,6 +6,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { COLUMN_WIDTH, radius, spacing } from "@/theme/tokens";
 import { useBackLayer } from "@/utils/backLayer";
+import { paintTop } from "@/utils/page";
 import { AppText } from "./AppText";
 import { Deferred, Skeleton } from "./Skeleton";
 
@@ -26,6 +27,7 @@ export function FullScreenModal({
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   useBackLayer(onClose, visible);
+  useEffect(() => (visible ? paintTop(colors.surface) : undefined), [visible, colors.surface]);
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent>

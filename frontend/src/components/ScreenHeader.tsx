@@ -1,11 +1,12 @@
-import type { ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
+import { paintTop } from "@/utils/page";
 import { AppText } from "./AppText";
 
 type Props = {
@@ -30,6 +31,8 @@ export function ScreenHeader({ title, center, left = "back", onBack, right, chil
   const { colors } = useTheme();
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
+
+  useFocusEffect(useCallback(() => paintTop(colors.surface), [colors.surface]));
 
   const onLeft = () => {
     if (onBack) onBack();
