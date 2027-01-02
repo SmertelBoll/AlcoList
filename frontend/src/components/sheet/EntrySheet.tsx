@@ -37,6 +37,8 @@ export type EntryDraft = {
   currency: string;
   date: string;
   note: string;
+  // What was entered by hand, or saved before: another drink doesn't replace it.
+  own: Partial<Pick<EntryDraft, "level" | "volume" | "abv">>;
 };
 
 // One drink: how full its glass is, which drink, how much, how strong, what it cost, the day and a note of its own.

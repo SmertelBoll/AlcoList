@@ -39,6 +39,15 @@ const chosen = (drinkId: string) => {
   return { drinkId, level, volume: numberToInput(volume), abv: numberToInput(abv) };
 };
 
+const edited = (draft: EntryDraft, patch: Partial<EntryDraft>): EntryDraft => {
+  const next = { ...draft, ...patch };
+  const own = { ...draft.own };
+  if ("level" in patch) own.level = next.level;
+  if ("volume" in patch) own.volume = next.volume;
+  if ("abv" in patch) own.abv = next.abv;
+  return { ...next, own };
+};
+
 export function SheetProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [date, setDate] = useState("");
@@ -65,16 +74,16 @@ export function SheetProvider({ children }: { children: ReactNode }) {
       addEntry: (day, drinkId) => {
         // The currency of the newest entry: abroad it stays the local one until changed back.
         const newest = [...getSnapshot("entries")].sort((a, b) => compareIso(b.clientCreatedAt, a.clientCreatedAt))[0];
-        setDraft({ base: null, ...chosen(drinkId), price: "", currency: newest?.currency ?? baseCurrency ?? "USD", date: day, note: "" });
+        setDraft({ base: null, ...chosen(drinkId), price: "", currency: newest?.currency ?? baseCurrency ?? "USD", date: day, note: "", own: {} });
         go({ name: "entry" });
       },
       editEntry: (entry) => {
+        const own = { level: entry.level, volume: String(entry.volume), abv: numberToInput(entry.abv) };
         setDraft({
           base: entry,
           drinkId: entry.drinkId,
-          level: entry.level,
-          volume: String(entry.volume),
-          abv: numberToInput(entry.abv),
+          ...own,
+          own,
           price: entry.price ? amountToInput(entry.price) : "",
           currency: entry.currency,
           date: entry.date,
@@ -88,8 +97,8 @@ export function SheetProvider({ children }: { children: ReactNode }) {
   const dayApi = useMemo(() => ({ day: date, setDay: setDate }), [date]);
 
   const pickDrink = (drinkId: string) => {
-    // Another drink brings its own usual amount and strength; the price, day and note stay.
-    setDraft((current) => (current && current.drinkId !== drinkId ? { ...current, ...chosen(drinkId) } : current));
+    // Another drink brings its usual amount and strength only where nothing was entered yet.
+    setDraft((current) => (current && current.drinkId !== drinkId ? { ...current, ...chosen(drinkId), ...current.own } : current));
     go({ name: "entry" });
   };
 
@@ -102,7 +111,7 @@ export function SheetProvider({ children }: { children: ReactNode }) {
         {step?.name === "entry" && draft && (
           <EntrySheet
             draft={draft}
-            onChange={(patch) => setDraft((current) => (current ? { ...current, ...patch } : current))}
+            onChange={(patch) => setDraft((current) => (current ? edited(current, patch) : current))}
             onPickDrink={() => go({ name: "pick" })}
             onBack={beside ? undefined : () => go({ name: "day" })}
             onClose={close}
