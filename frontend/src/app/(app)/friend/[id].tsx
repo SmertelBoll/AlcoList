@@ -25,6 +25,7 @@ import { Companions } from "@/components/Companions";
 import { DrinkIcon } from "@/components/DrinkIcon";
 import { IconButton } from "@/components/IconButton";
 import { MonthPage } from "@/components/MonthPage";
+import { Pager } from "@/components/Pager";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { SegmentedSwitch } from "@/components/SegmentedSwitch";
 import { Skeleton } from "@/components/Skeleton";
@@ -232,6 +233,8 @@ function Compare({ person, calendar }: { person: Person; calendar: FriendCalenda
 }
 
 const MONTH_HEIGHT = 6 * 62;
+// Fifty years back; nothing ahead, where a friend has no drinks yet.
+const MONTHS_BACK = 600;
 const NO_ENTRIES: Entry[] = [];
 
 // The friend's calendar: what was drunk and how much. Notes and money never leave the server.
@@ -243,7 +246,7 @@ function FriendMonth({ person, calendar }: { person: Person; calendar: FriendCal
   const drinks = useDrinks();
   const shared = useTogetherDays(person.id);
   const firstDay = user?.settings.firstDayOfWeek ?? 1;
-  const [month, setMonth] = useState<PeriodRange>(() => currentPeriod("month", firstDay));
+  const [page, setPage] = useState(MONTHS_BACK);
   const [day, setDay] = useState(today);
   const [width, setWidth] = useState(0);
 
@@ -257,16 +260,38 @@ function FriendMonth({ person, calendar }: { person: Person; calendar: FriendCal
     return new Map([...shared].filter(([, [{ status }]]) => status === "accepted").map(([date, [{ status }]]) => [date, [{ person: me, status }]]));
   }, [shared, user]);
   const entries = days.get(day) ?? NO_ENTRIES;
-  const [year, index] = month.start.split("-").map(Number);
+  const [year, month] = today.split("-").map(Number);
+  const monthOf = (item: number) => new Date(year, month - 1 + item - MONTHS_BACK, 1, 12);
+  const shown = monthOf(page);
+
+  const renderMonth = (item: number) => {
+    const first = monthOf(item);
+    return (
+      <MonthPage
+        year={first.getFullYear()}
+        month={first.getMonth()}
+        width={width}
+        height={MONTH_HEIGHT}
+        firstDay={firstDay}
+        today={today}
+        soberUntil={soberUntil(today)}
+        soberDays={soberDays}
+        days={days}
+        together={together}
+        drinkOf={drinkOf}
+        onDay={setDay}
+      />
+    );
+  };
 
   return (
     <>
       <View style={{ paddingVertical: spacing.sm, borderRadius: radius.lg, backgroundColor: colors.surface }}>
         <View style={{ paddingHorizontal: spacing.sm }}>
           <PeriodRow
-            title={capitalize(formatMonthTitle(year, index - 1, lang))}
-            onPrevious={() => setMonth(shiftPeriod(month, -1, firstDay))}
-            onNext={isLatestPeriod(month) ? null : () => setMonth(shiftPeriod(month, 1, firstDay))}
+            title={capitalize(formatMonthTitle(shown.getFullYear(), shown.getMonth(), lang))}
+            onPrevious={page > 0 ? () => setPage(page - 1) : null}
+            onNext={page < MONTHS_BACK ? () => setPage(page + 1) : null}
           />
         </View>
         <View style={{ flexDirection: "row", marginHorizontal: spacing.sm, paddingVertical: spacing.sm }}>
@@ -277,22 +302,7 @@ function FriendMonth({ person, calendar }: { person: Person; calendar: FriendCal
           ))}
         </View>
         <View style={{ height: MONTH_HEIGHT, marginHorizontal: spacing.sm }} onLayout={({ nativeEvent }) => setWidth(Math.floor(nativeEvent.layout.width))}>
-          {width > 0 && (
-            <MonthPage
-              year={year}
-              month={index - 1}
-              width={width}
-              height={MONTH_HEIGHT}
-              firstDay={firstDay}
-              today={today}
-              soberUntil={soberUntil(today)}
-              soberDays={soberDays}
-              days={days}
-              together={together}
-              drinkOf={drinkOf}
-              onDay={setDay}
-            />
-          )}
+          {width > 0 && <Pager page={page} count={MONTHS_BACK + 1} width={width} height={MONTH_HEIGHT} renderPage={renderMonth} onPage={setPage} />}
         </View>
       </View>
 

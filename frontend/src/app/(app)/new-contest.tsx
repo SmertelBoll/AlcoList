@@ -9,7 +9,7 @@ import { CONTEST_ICONS, CONTEST_KINDS } from "@/constants/contests";
 import { changes, useFriends, useSocialChange, type ContestKind } from "@/data/social";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
-import { COLUMN_WIDTH, radius, spacing } from "@/theme/tokens";
+import { COLUMN_WIDTH, spacing } from "@/theme/tokens";
 import { formatDayTitle } from "@/utils/dates";
 import { KEYBOARD_GAP } from "@/utils/keyboard";
 import { currentPeriod } from "@/utils/periods";
@@ -112,7 +112,7 @@ export default function NewContestScreen() {
             <Choice key={value} label={label} hint={hint} chosen={value === picked} onPress={() => setLength(value)} />
           ))}
           {picked === "days" && (
-            <View style={{ paddingHorizontal: spacing.md, paddingVertical: spacing.sm }}>
+            <View style={{ paddingHorizontal: spacing.md, paddingBottom: spacing.md }}>
               <TextField
                 label={t("contests.howMany")}
                 value={days}
@@ -123,7 +123,7 @@ export default function NewContestScreen() {
             </View>
           )}
           {tooShort && (
-            <AppText variant="caption" color={colors.danger} style={{ paddingHorizontal: spacing.md, paddingVertical: spacing.sm }}>
+            <AppText variant="caption" color={colors.danger} style={{ paddingHorizontal: spacing.md, paddingBottom: spacing.md }}>
               {t("contests.tooShort")}
             </AppText>
           )}
@@ -147,7 +147,7 @@ function Choice({ icon, left, label, hint, chosen, many, onPress }: { icon?: Ico
       accessibilityRole={many ? "checkbox" : "radio"}
       accessibilityState={{ checked: chosen }}
       accessibilityLabel={label}
-      style={(state) => ({ flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 56, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.md, backgroundColor: isHot(state) ? colors.selected : "transparent" })}
+      style={(state) => ({ flexDirection: "row", alignItems: "center", gap: spacing.md, minHeight: 60, paddingHorizontal: spacing.md, paddingVertical: 12, backgroundColor: isHot(state) ? colors.selected : "transparent" })}
     >
       {left ?? (icon && <MaterialCommunityIcons name={icon} size={24} color={colors.text} />)}
       <View style={{ flex: 1, gap: 2 }}>
