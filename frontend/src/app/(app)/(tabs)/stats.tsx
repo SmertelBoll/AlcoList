@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useAuth } from "@/auth/AuthProvider";
-import { useDrinks, useSoberDays } from "@/data/drinks";
+import { useDrinks } from "@/data/drinks";
 import { useCollection } from "@/data/hooks";
 import { useRates } from "@/data/rates";
 import { daysSinceLast, periodStats, volumeBuckets, type Bucket } from "@/data/stats";
@@ -38,7 +38,6 @@ export default function StatsScreen() {
   const entries = useCollection("entries");
   const drinks = useDrinks();
   const rates = useRates();
-  const soberDays = useSoberDays();
   const wide = useWide();
   const roomy = useRoomy();
   const padding = usePagePadding();
@@ -67,7 +66,7 @@ export default function StatsScreen() {
     return { kind: "custom", start: first, end: today };
   }, [span, moved, firstDay, entries, today]);
 
-  const stats = useMemo(() => periodStats(entries, range, today, currency, rates, soberDays), [entries, range, today, currency, rates, soberDays]);
+  const stats = useMemo(() => periodStats(entries, range, today, currency, rates), [entries, range, today, currency, rates]);
   const buckets = useMemo(() => volumeBuckets(entries, range), [entries, range]);
   const since = useMemo(() => daysSinceLast(entries, today), [entries, today]);
   const money = (minor: number) => formatMoney(Math.round(minor / 100) * 100, currency, lang);
@@ -160,7 +159,7 @@ export default function StatsScreen() {
                   </AppText>
                   <AppText variant="title">
                     {stats.drankDays}
-                    <AppText secondary>{` / ${stats.knownDays}`}</AppText>
+                    <AppText secondary>{` / ${stats.dayCount}`}</AppText>
                   </AppText>
                 </View>
                 <View>
@@ -206,9 +205,9 @@ export default function StatsScreen() {
                     key={`${range.kind}-${range.start}-${range.end}`}
                     format={(value) => `${value}%`}
                     items={weekdayShort.map((name, index) => {
-                      const { drank, known } = stats.weekdays[(firstDay + index) % 7];
-                      const share = known ? Math.round((drank / known) * 100) : 0;
-                      return { key: name, axis: name, value: share, title: `${name}, ${drank} / ${known}`, text: `${share}%` };
+                      const { drank, days } = stats.weekdays[(firstDay + index) % 7];
+                      const share = days ? Math.round((drank / days) * 100) : 0;
+                      return { key: name, axis: name, value: share, title: `${name}, ${drank} / ${days}`, text: `${share}%` };
                     })}
                   />
                 </ChartCard>

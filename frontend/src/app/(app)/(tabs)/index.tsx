@@ -76,7 +76,7 @@ export default function CalendarScreen() {
   const shown = new Date(baseYear, baseMonth + page - MONTHS_BACK, 1, 12);
   const shownDate = toLocalDate(shown);
 
-  const stats = periodStats(entries, periodContaining("month", shownDate, firstDay), today, currency, rates, soberDays);
+  const stats = periodStats(entries, periodContaining("month", shownDate, firstDay), today, currency, rates);
 
   // The computer's calendar.
   const move = useCallback((by: -1 | 1) => setPage((current) => Math.min(PAGE_COUNT - 1, Math.max(0, current + by))), []);
@@ -124,7 +124,7 @@ export default function CalendarScreen() {
 
   const tiles = (
     <View style={{ flexDirection: "row", gap: spacing.sm }}>
-      <StatTile label={t("stats.daysDrank")} value={`${stats.drankDays}`} detail={`/ ${stats.knownDays}`} />
+      <StatTile label={t("stats.daysDrank")} value={`${stats.drankDays}`} detail={`/ ${stats.dayCount}`} />
       <StatTile label={t("entry.volume")} value={formatVolume(stats.volume, lang, t)} />
       <StatTile label={t("stats.spent")} value={formatMoney(Math.round(stats.spent / 100) * 100, currency, lang)} />
     </View>

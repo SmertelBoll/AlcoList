@@ -3,18 +3,19 @@ import type { PeriodRange } from "@/utils/periods";
 import { convert, type Rates } from "./rates";
 import type { Entry } from "./types";
 
-// A day with nothing entered counts as a day without alcohol from the day before yesterday back. Yesterday and today
-// may simply not be filled in yet: without an entry they count as neither, unless marked with "Didn't drink".
+// The calendar puts an empty glass on a day with nothing entered from the day before yesterday back. Yesterday and today
+// may simply not be filled in yet: they get one only when marked with "Didn't drink". The statistics don't wait for it:
+// there every day up to today without an entry is a day without alcohol.
 export const soberUntil = (today: string) => addDays(today, -2);
 
 export type DrinkTotal = { drinkId: string; count: number; volume: number; spent: number };
 
 export type PeriodStats = {
   drankDays: number;
-  // Days it's known about: with alcohol or without.
-  knownDays: number;
+  // Days of the period up to today: with alcohol or without.
+  dayCount: number;
   soberDays: number;
-  // Percent of the known days, 0-100.
+  // Percent of those days, 0-100.
   share: number;
   // Millilitres.
   volume: number;
@@ -23,31 +24,28 @@ export type PeriodStats = {
   spent: number;
   longestSober: number;
   drinks: DrinkTotal[];
-  // Days with alcohol and known days by weekday, 0 = Sunday.
-  weekdays: { drank: number; known: number }[];
+  // Days with alcohol and all days up to today by weekday, 0 = Sunday.
+  weekdays: { drank: number; days: number }[];
 };
 
-export const periodStats = (entries: Entry[], range: Pick<PeriodRange, "start" | "end">, today: string, currency: string, rates: Rates, marked: Set<string>): PeriodStats => {
+export const periodStats = (entries: Entry[], range: Pick<PeriodRange, "start" | "end">, today: string, currency: string, rates: Rates): PeriodStats => {
   const inside = entries.filter((entry) => entry.date >= range.start && entry.date <= range.end);
   const drank = new Set(inside.map((entry) => entry.date));
-  const sober = soberUntil(today);
-  const weekdays = Array.from({ length: 7 }, () => ({ drank: 0, known: 0 }));
+  const weekdays = Array.from({ length: 7 }, () => ({ drank: 0, days: 0 }));
 
-  let knownDays = 0;
+  let dayCount = 0;
   let longestSober = 0;
   let run = 0;
   const end = range.end < today ? range.end : today;
   const cursor = parseLocalDate(range.start);
   for (let date = range.start; date <= end; ) {
     const had = drank.has(date);
-    if (had || date <= sober || marked.has(date)) {
-      const weekday = weekdays[cursor.getDay()];
-      knownDays += 1;
-      weekday.known += 1;
-      if (had) weekday.drank += 1;
-      run = had ? 0 : run + 1;
-      longestSober = Math.max(longestSober, run);
-    }
+    const weekday = weekdays[cursor.getDay()];
+    dayCount += 1;
+    weekday.days += 1;
+    if (had) weekday.drank += 1;
+    run = had ? 0 : run + 1;
+    longestSober = Math.max(longestSober, run);
     cursor.setDate(cursor.getDate() + 1);
     date = toLocalDate(cursor);
   }
@@ -71,9 +69,9 @@ export const periodStats = (entries: Entry[], range: Pick<PeriodRange, "start" |
 
   return {
     drankDays: drank.size,
-    knownDays,
-    soberDays: knownDays - drank.size,
-    share: knownDays ? Math.round((drank.size / knownDays) * 100) : 0,
+    dayCount,
+    soberDays: dayCount - drank.size,
+    share: dayCount ? Math.round((drank.size / dayCount) * 100) : 0,
     volume,
     pureAlcohol,
     spent,
