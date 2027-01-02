@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Animated, PanResponder, View, type PanResponderGestureState } from "react-native";
+import { Animated, PanResponder, View, type PanResponderGestureState, type ViewStyle } from "react-native";
 import { useI18n } from "@/i18n/I18nProvider";
 import { AppText } from "@/components/AppText";
 import { IconButton } from "@/components/IconButton";
@@ -50,7 +50,7 @@ export function PeriodRow({ title, onPrevious, onNext, single }: Props) {
   }, [x, single, onPrevious, onNext]);
 
   return (
-    <View {...pan.panHandlers} style={{ height: 40, flexDirection: "row", alignItems: "center" }}>
+    <View {...pan.panHandlers} style={[{ height: 40, flexDirection: "row", alignItems: "center" }, !single && ({ touchAction: "pan-y" } as ViewStyle)]}>
       {!single && <IconButton icon="chevron-left" label={t("periods.previous")} plain onPress={onPrevious ?? undefined} />}
       <View style={{ flex: 1, height: "100%", justifyContent: "center", overflow: "hidden" }}>
         <Animated.View style={{ transform: [{ translateX: x }] }}>

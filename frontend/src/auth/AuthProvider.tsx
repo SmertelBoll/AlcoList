@@ -9,6 +9,7 @@ import {
   setSessionEndedHandler,
 } from "@/api/client";
 import type { AuthPayload, User, UserPatch } from "@/api/types";
+import { forgetSocial } from "@/data/social";
 import { wipeLocal } from "@/data/store";
 import { subscribeSync, getSyncState } from "@/data/sync";
 import { readJson, writeJson } from "@/storage/json";
@@ -202,6 +203,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const deleteAccount = useCallback(async () => {
     await api.del("/me");
     await wipeLocal();
+    await forgetSocial();
     setEndedReason(null);
     await forgetUser();
   }, [forgetUser]);

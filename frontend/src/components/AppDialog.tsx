@@ -35,6 +35,9 @@ type PromptOptions = {
   label: string;
   initial?: string;
   maxLength?: number;
+  hint?: string;
+  // Changes what is typed as it is typed, e.g. to small letters.
+  clean?: (value: string) => string;
   confirmText?: string;
   // Returns an error message (already translated) or null; checked on confirm.
   validate?: (value: string) => string | null;
@@ -207,12 +210,14 @@ function PromptView({ dialog, onClose }: { dialog: PromptOptions; onClose: (valu
             label={dialog.label}
             value={value}
             onChangeText={(text) => {
-              setValue(text);
+              setValue(dialog.clean ? dialog.clean(text) : text);
               setError(null);
             }}
             maxLength={dialog.maxLength}
             error={error ?? undefined}
-            hint={dialog.maxLength ? `${value.length}/${dialog.maxLength}` : undefined}
+            autoCapitalize={dialog.clean ? "none" : undefined}
+            autoCorrect={dialog.clean ? false : undefined}
+            hint={dialog.hint ?? (dialog.maxLength ? `${value.length}/${dialog.maxLength}` : undefined)}
             autoFocus
             returnKeyType="done"
             onSubmitEditing={confirm}

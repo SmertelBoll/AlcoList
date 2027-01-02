@@ -15,6 +15,7 @@ import { AppText } from "../AppText";
 import { Button } from "../Button";
 import { DrinkIcon } from "../DrinkIcon";
 import { BottomSheet } from "./BottomSheet";
+import { TogetherRow } from "./TogetherRow";
 
 const NOTE_MAX = 1000;
 const NOTE_SAVE_DELAY_MS = 600;
@@ -98,6 +99,7 @@ export function DayContent({ date, onAdd, onEdit, onSober }: { date: string; onA
       )}
       <Button title={t("day.addDrink")} icon="plus" onPress={() => onAdd(ranked[0].id)} />
       {unknown && <Button title={t("day.sober")} variant="secondary" onPress={markSober} />}
+      <TogetherRow date={date} drank={entries.length > 0} />
       <DayNoteInput key={date} date={date} />
     </>
   );

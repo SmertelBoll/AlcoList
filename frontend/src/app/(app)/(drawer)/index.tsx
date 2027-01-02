@@ -7,6 +7,7 @@ import { useAuth } from "@/auth/AuthProvider";
 import { useDays, useDrinks, useSoberDays } from "@/data/drinks";
 import { useCollection } from "@/data/hooks";
 import { useRates } from "@/data/rates";
+import { useTogetherDays } from "@/data/social";
 import { periodStats, soberUntil } from "@/data/stats";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -23,6 +24,7 @@ import { AppText } from "@/components/AppText";
 import { Button } from "@/components/Button";
 import { IconButton } from "@/components/IconButton";
 import { LogoText } from "@/components/Logo";
+import { MenuButton } from "@/components/MenuButton";
 import { MonthModal, monthIndex } from "@/components/MonthModal";
 import { MIN_MONTH_HEIGHT, MonthPage } from "@/components/MonthPage";
 import { useSheet } from "@/components/sheet/SheetProvider";
@@ -57,6 +59,7 @@ export default function CalendarScreen() {
   const today = useToday();
   const days = useDays();
   const soberDays = useSoberDays();
+  const together = useTogetherDays();
   const wide = useWide();
   const { get: drinkOf } = useDrinks();
   const entries = useCollection("entries");
@@ -116,6 +119,7 @@ export default function CalendarScreen() {
         soberUntil={sober}
         soberDays={soberDays}
         days={days}
+        together={together}
         drinkOf={drinkOf}
         onDay={openDay}
       />
@@ -147,6 +151,7 @@ export default function CalendarScreen() {
           soberUntil={sober}
           soberDays={soberDays}
           days={days}
+          together={together}
           drinkOf={drinkOf}
           tiles={tiles}
           onMove={move}
@@ -161,7 +166,10 @@ export default function CalendarScreen() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ flexGrow: 1, maxHeight: MAX_SCREEN_HEIGHT, paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: spacing.md }}>
       <View style={{ height: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <LogoText size={22} />
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs, marginLeft: -spacing.sm }}>
+          <MenuButton />
+          <LogoText size={22} />
+        </View>
         {page !== MONTHS_BACK && <Button title={t("dates.today")} variant="secondary" onPress={() => jumpTo(MONTHS_BACK)} style={{ minHeight: 40 }} />}
       </View>
 

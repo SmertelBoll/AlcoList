@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { daySummary, type DrinkInfo } from "@/data/drinks";
+import type { Companion } from "@/data/social";
 import type { Entry } from "@/data/types";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -12,6 +13,7 @@ import { isHot, useRoomy } from "@/utils/useWide";
 import { useWheelSteps } from "@/utils/useWheelSteps";
 import { AppText } from "./AppText";
 import { Button } from "./Button";
+import { Companions } from "./Companions";
 import { DrinkIcon, EmptyGlass } from "./DrinkIcon";
 import { IconButton } from "./IconButton";
 import { ScreenHeader } from "./ScreenHeader";
@@ -34,6 +36,7 @@ type Props = {
   soberUntil: string;
   soberDays: Set<string>;
   days: Map<string, Entry[]>;
+  together: Map<string, Companion[]>;
   drinkOf: (id: string) => DrinkInfo;
   // The month's numbers.
   tiles: ReactNode;
@@ -44,7 +47,7 @@ type Props = {
 
 // The calendar on a computer: one month over the whole screen, with every drink of a day in it, and the chosen day beside
 // it. A window too narrow for both opens the day over the calendar. The arrows and the wheel go from month to month.
-export function CalendarDesk({ year, month, firstDay, today, soberUntil, soberDays, days, drinkOf, tiles, onMove, onToday, onPickMonth }: Props) {
+export function CalendarDesk({ year, month, firstDay, today, soberUntil, soberDays, days, together, drinkOf, tiles, onMove, onToday, onPickMonth }: Props) {
   const { colors } = useTheme();
   const { t, lang } = useI18n();
   const roomy = useRoomy();
@@ -104,6 +107,7 @@ export function CalendarDesk({ year, month, firstDay, today, soberUntil, soberDa
                       <Day
                         date={date}
                         entries={days.get(date)}
+                        companions={together.get(date)}
                         isToday={date === today}
                         future={date > today}
                         sober={date <= soberUntil || soberDays.has(date)}
@@ -143,6 +147,7 @@ export function CalendarDesk({ year, month, firstDay, today, soberUntil, soberDa
 type DayProps = {
   date: string;
   entries: Entry[] | undefined;
+  companions: Companion[] | undefined;
   isToday: boolean;
   future: boolean;
   sober: boolean;
@@ -154,7 +159,7 @@ type DayProps = {
   onPick: (date: string) => void;
 };
 
-function Day({ date, entries, isToday, future, sober, picked, icon, fit, drinkOf, onPick }: DayProps) {
+function Day({ date, entries, companions, isToday, future, sober, picked, icon, fit, drinkOf, onPick }: DayProps) {
   const { colors } = useTheme();
   const { lang } = useI18n();
   // Each drink when there's room for all, otherwise the day's one icon, as on a phone.
@@ -165,7 +170,7 @@ function Day({ date, entries, isToday, future, sober, picked, icon, fit, drinkOf
       onPress={() => onPick(date)}
       disabled={future}
       accessibilityRole="button"
-      accessibilityLabel={[formatDayTitle(date, lang), ...names].join(", ")}
+      accessibilityLabel={[formatDayTitle(date, lang), ...names, ...(companions ?? []).map(({ person }) => person.name)].join(", ")}
       aria-pressed={picked}
       style={(state) => ({ flex: 1, padding: CELL_PADDING, overflow: "hidden", backgroundColor: picked ? colors.tonal : !future && isHot(state) ? colors.background : "transparent" })}
     >
@@ -180,6 +185,11 @@ function Day({ date, entries, isToday, future, sober, picked, icon, fit, drinkOf
         ))}
         {!entries && !future && sober && <EmptyGlass size={icon} />}
       </View>
+      {companions && (
+        <View style={{ position: "absolute", top: CELL_PADDING, right: CELL_PADDING }}>
+          <Companions people={companions} size={24} />
+        </View>
+      )}
     </Pressable>
   );
 }

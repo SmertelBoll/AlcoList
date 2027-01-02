@@ -75,7 +75,7 @@ function ToastView({ toast, onHide }: { toast: ToastState; onHide: () => void })
             }}
             hitSlop={8}
           >
-            <AppText variant="label" color={colors.accent}>
+            <AppText variant="label" color={foreground} style={{ textDecorationLine: "underline" }}>
               {toast.action.label}
             </AppText>
           </Pressable>

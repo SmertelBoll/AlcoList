@@ -1,6 +1,8 @@
 import crypto from "crypto";
 import multer from "multer";
 import PhotoModel from "../models/photo.js";
+import DrinkModel from "../models/drink.js";
+import { canSeeCalendar } from "./socialControllers.js";
 import { AppError } from "../utils/AppError.js";
 import { isStorageConfigured, signedImageUrl, uploadPrivateImage, userFolder } from "../utils/cloudinary.js";
 
@@ -57,11 +59,15 @@ export const uploadPhoto = async (req, res) => {
   res.status(201).json({ photo: toPublic(photo) });
 };
 
-// Owner only. Returns a signed URL that stops working after an hour.
+// The owner, and friends who see the drink it belongs to in the owner's calendar. Returns a signed URL that stops working after an hour.
 export const getPhoto = async (req, res) => {
   if (!isStorageConfigured()) throw new AppError(503, "photo.storageNotConfigured");
-  const photo = await PhotoModel.findOne({ _id: req.params.id, userId: req.userId });
-  if (!photo) throw new AppError(404, "photo.notFound");
+  const photo = await PhotoModel.findById(req.params.id);
+  const visible =
+    photo &&
+    (String(photo.userId) === String(req.userId) ||
+      ((await DrinkModel.exists({ photoId: photo._id, userId: photo.userId, deletedAt: null })) && (await canSeeCalendar(req.userId, photo.userId))));
+  if (!visible) throw new AppError(404, "photo.notFound");
 
   const expiresAt = new Date(Date.now() + URL_TTL_MS);
   res.json({ id: photo._id, url: signedImageUrl(photo.publicId, photo.format, expiresAt), expiresAt });

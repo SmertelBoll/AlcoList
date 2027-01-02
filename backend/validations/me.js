@@ -5,6 +5,7 @@ import { color, currency, icon } from "./common.js";
 export const settingsSchema = z
   .object({
     firstDayOfWeek: z.number().int().min(0).max(6),
+    shareWithFriends: z.boolean(),
   })
   .partial();
 

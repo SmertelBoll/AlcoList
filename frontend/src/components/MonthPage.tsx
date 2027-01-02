@@ -1,12 +1,14 @@
 import { memo } from "react";
 import { Pressable, View } from "react-native";
 import { daySummary, type DrinkInfo } from "@/data/drinks";
+import type { Companion } from "@/data/social";
 import type { Entry } from "@/data/types";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius } from "@/theme/tokens";
 import { formatDayTitle, monthGrid } from "@/utils/dates";
 import { AppText } from "./AppText";
+import { Companions } from "./Companions";
 import { DrinkIcon, EmptyGlass } from "./DrinkIcon";
 
 // The lowest the calendar gets: six weeks, each with room for a small icon and the number. Below that the page scrolls.
@@ -26,6 +28,8 @@ type Props = {
   // Others marked as such.
   soberDays: Set<string>;
   days: Map<string, Entry[]>;
+  // Who a day was drunk with.
+  together?: Map<string, Companion[]>;
   drinkOf: (id: string) => DrinkInfo;
   onDay: (date: string) => void;
 };
@@ -33,7 +37,7 @@ type Props = {
 // One month of the calendar. A day shows what was drunk; an empty glass when nothing was; and only its number while
 // it isn't known yet: yesterday, today and the days to come. The weeks share the whole height, so a month of five has
 // taller rows than one of six and nothing below the calendar moves.
-export const MonthPage = memo(function MonthPage({ year, month, width, height, firstDay, today, soberUntil, soberDays, days, drinkOf, onDay }: Props) {
+export const MonthPage = memo(function MonthPage({ year, month, width, height, firstDay, today, soberUntil, soberDays, days, together, drinkOf, onDay }: Props) {
   const { colors } = useTheme();
   const { lang } = useI18n();
   const cells = monthGrid(year, month, firstDay);
@@ -56,6 +60,7 @@ export const MonthPage = memo(function MonthPage({ year, month, width, height, f
             </View>
           );
         }
+        const companions = together?.get(date);
         const summary = entries ? daySummary(entries) : null;
         const drink = summary && drinkOf(summary.drinkId);
         return (
@@ -63,7 +68,7 @@ export const MonthPage = memo(function MonthPage({ year, month, width, height, f
             key={date}
             onPress={() => onDay(date)}
             accessibilityRole="button"
-            accessibilityLabel={[formatDayTitle(date, lang), drink?.name].filter(Boolean).join(", ")}
+            accessibilityLabel={[formatDayTitle(date, lang), drink?.name, ...(companions ?? []).map(({ person }) => person.name)].filter(Boolean).join(", ")}
             style={({ pressed }) => [cell, { borderRadius: radius.md, backgroundColor: pressed ? colors.selected : "transparent" }]}
           >
             {summary && drink ? <DrinkIcon look={drink.look} level={summary.level} size={icon} /> : date <= soberUntil || soberDays.has(date) ? <EmptyGlass size={icon} /> : null}
@@ -72,6 +77,11 @@ export const MonthPage = memo(function MonthPage({ year, month, width, height, f
                 {number}
               </AppText>
             </View>
+            {companions && (
+              <View style={{ position: "absolute", top: 0, right: 0 }}>
+                <Companions people={companions} size={18} />
+              </View>
+            )}
           </Pressable>
         );
       })}

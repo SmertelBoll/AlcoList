@@ -41,6 +41,12 @@ export const useDrinks = () => {
   }, [own, t]);
 };
 
+// The same for a friend's calendar: their own drinks are found among theirs.
+export const drinkFinder = (drinks: { get: (id: string) => DrinkInfo }, own: Drink[]) => {
+  const theirs = new Map<string, DrinkInfo>(own.map((drink) => [drink.id, { id: drink.id, name: drink.name, look: lookOf(drink), builtin: null, own: drink }]));
+  return (id: string) => theirs.get(id) ?? drinks.get(id);
+};
+
 // The order drinks are offered in, as tags are in MyBudget: a "frecency" score. Every entry adds a weight that halves
 // every HALF_LIFE_DAYS, so a few drinks of the last two weeks outweigh many from months ago. Drinks never entered
 // keep the built-in order, own ones first.
@@ -78,18 +84,20 @@ export const startingValues = (drinkId: string): { level: Level; volume: number 
 };
 
 // Entries by day, in the order they were added.
+export const daysOf = (entries: Entry[]) => {
+  const days = new Map<string, Entry[]>();
+  for (const entry of entries) {
+    const list = days.get(entry.date);
+    if (list) list.push(entry);
+    else days.set(entry.date, [entry]);
+  }
+  days.forEach((list) => list.sort((a, b) => compareIso(a.clientCreatedAt, b.clientCreatedAt)));
+  return days;
+};
+
 export const useDays = () => {
   const entries = useCollection("entries");
-  return useMemo(() => {
-    const days = new Map<string, Entry[]>();
-    for (const entry of entries) {
-      const list = days.get(entry.date);
-      if (list) list.push(entry);
-      else days.set(entry.date, [entry]);
-    }
-    days.forEach((list) => list.sort((a, b) => compareIso(a.clientCreatedAt, b.clientCreatedAt)));
-    return days;
-  }, [entries]);
+  return useMemo(() => daysOf(entries), [entries]);
 };
 
 // The calendar's icon for a day: the drink itself at its fullest, or the three glasses for different drinks.

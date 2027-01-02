@@ -14,6 +14,7 @@ import {
 } from "../utils/tokens.js";
 import { lookupLocation } from "../utils/geo.js";
 import { logSecurityEvent } from "../utils/securityLog.js";
+import { ensureHandle } from "../utils/handles.js";
 
 const LOCK_AFTER_FAILURES = 5;
 const LOCK_MINUTES = 15;
@@ -43,8 +44,8 @@ const startSession = async (user, device, req) => {
   return { session, refreshToken };
 };
 
-const authPayload = (user, session, refreshToken) => ({
-  user: user.toPublic(),
+const authPayload = async (user, session, refreshToken) => ({
+  user: (await ensureHandle(user)).toPublic(),
   sessionId: session._id,
   accessToken: signAccessToken(user._id, session._id),
   refreshToken,
@@ -73,7 +74,7 @@ export const register = async (req, res) => {
 
   const { session, refreshToken } = await startSession(user, device, req);
   logSecurityEvent("register", { userId: user._id, sessionId: session._id, req });
-  res.status(201).json(authPayload(user, session, refreshToken));
+  res.status(201).json(await authPayload(user, session, refreshToken));
 };
 
 export const login = async (req, res) => {
@@ -107,7 +108,7 @@ export const login = async (req, res) => {
 
   const { session, refreshToken } = await startSession(user, device, req);
   logSecurityEvent("login", { userId: user._id, sessionId: session._id, req });
-  res.json(authPayload(user, session, refreshToken));
+  res.json(await authPayload(user, session, refreshToken));
 };
 
 // Google ID token from the app. If an account with the same email exists, Google is linked to it (no duplicate).
@@ -139,7 +140,7 @@ export const googleLogin = async (req, res) => {
 
   const { session, refreshToken } = await startSession(user, device, req);
   logSecurityEvent(created ? "register_google" : "login_google", { userId: user._id, sessionId: session._id, req });
-  res.status(created ? 201 : 200).json(authPayload(user, session, refreshToken));
+  res.status(created ? 201 : 200).json(await authPayload(user, session, refreshToken));
 };
 
 // Rotation (spec 3.2): every refresh issues a new refresh token and retires the old one. Presenting the retired one
@@ -197,7 +198,7 @@ export const refresh = async (req, res) => {
   );
   if (!rotated) throw new AppError(401, "session.invalid");
 
-  res.json(authPayload(user, rotated, nextToken));
+  res.json(await authPayload(user, rotated, nextToken));
 };
 
 // Takes the refresh token rather than the access token, so it works even when the access token has expired.

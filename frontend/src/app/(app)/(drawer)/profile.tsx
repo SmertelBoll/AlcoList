@@ -29,6 +29,7 @@ import { whileBlocking } from "@/components/BlockingOverlay";
 import { Button } from "@/components/Button";
 import { ColorPicker } from "@/components/ColorPicker";
 import { DrinkIcon } from "@/components/DrinkIcon";
+import { HandleCard } from "@/components/HandleCard";
 import { IconPicker } from "@/components/IconPicker";
 import { Columns } from "@/components/Columns";
 import { ScreenHeader } from "@/components/ScreenHeader";
@@ -184,7 +185,7 @@ export default function ProfileScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScreenHeader title={t("nav.profile")} left="none" />
+      <ScreenHeader title={t("nav.profile")} left="menu" />
       <KeyboardAwareScrollView bottomOffset={KEYBOARD_GAP} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding, paddingTop: wide ? spacing.sm : padding, gap: spacing.lg }}>
         <Columns
           left={
@@ -222,6 +223,8 @@ export default function ProfileScreen() {
                   <Button title={t("common.cancel")} variant="text" onPress={() => setDraft(null)} />
                 </View>
               )}
+
+              <HandleCard />
 
               <SettingsCard title={t("drinks.mine")}>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", rowGap: spacing.sm }}>
@@ -285,6 +288,23 @@ export default function ProfileScreen() {
             </>
           )}
           <SettingsLink icon="delete-sweep-outline" label={t("data.delete")} hint={t("data.deleteHint")} onPress={removeData} danger />
+        </SettingsCard>
+
+        <SettingsCard title={t("nav.friends")}>
+          <View style={{ gap: spacing.xs }}>
+            <AppText variant="label">{t("friends.share")}</AppText>
+            <SegmentedSwitch
+              options={[
+                { value: "on", label: t("common.yes") },
+                { value: "off", label: t("common.no") },
+              ]}
+              value={user.settings.shareWithFriends === false ? "off" : "on"}
+              onChange={(value) => save({ settings: { shareWithFriends: value === "on" } })}
+            />
+            <AppText variant="caption" secondary>
+              {t("friends.shareHint")}
+            </AppText>
+          </View>
         </SettingsCard>
 
         <SettingsCard title={t("settings.security")} flush>

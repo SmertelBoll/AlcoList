@@ -1,7 +1,7 @@
 import express from "express";
 import { checkAuth } from "./middleware/checkAuth.js";
 import { validate } from "./middleware/validate.js";
-import { authLimiter, refreshLimiter, supportLimiter } from "./middleware/rateLimits.js";
+import { authLimiter, refreshLimiter, peopleLimiter, supportLimiter } from "./middleware/rateLimits.js";
 import { changePasswordSchema, googleSchema, loginSchema, refreshSchema, registerSchema } from "./validations/auth.js";
 import { renameSessionSchema, supportSchema, updateMeSchema } from "./validations/me.js";
 import { pullSchema, pushSchema } from "./validations/entities.js";
@@ -10,6 +10,24 @@ import { getSessions, renameSession, revokeOtherSessions, revokeSession } from "
 import { changePassword, deleteAllData, deleteMe, getMe, updateMe } from "./controllers/meControllers.js";
 import { deleteEntity, getEntity, listEntities, pull, push, putEntity } from "./controllers/syncControllers.js";
 import { getPhoto, photoUpload, uploadPhoto } from "./controllers/photoControllers.js";
+import { acceptContestSchema, contestSchema, handleSchema, personSchema, togetherSchema } from "./validations/social.js";
+import {
+  acceptContest,
+  acceptFriend,
+  blockPerson,
+  createContest,
+  getFriendCalendar,
+  getHandle,
+  getPerson,
+  getSocial,
+  inviteFriend,
+  markTogether,
+  putHandle,
+  quitContest,
+  removeFriend,
+  unblockPerson,
+  unmarkTogether,
+} from "./controllers/socialControllers.js";
 import { getCurrencies, getLanguages, getRates, getTranslations } from "./controllers/dictionaryControllers.js";
 import { createSupportMessage } from "./controllers/supportControllers.js";
 
@@ -38,6 +56,24 @@ router.get("/me", getMe);
 router.patch("/me", validate(updateMeSchema), updateMe);
 router.delete("/me", deleteMe);
 router.post("/me/password", authLimiter, validate(changePasswordSchema), changePassword);
+
+router.get("/me/handle", getHandle);
+router.put("/me/handle", peopleLimiter, validate(handleSchema), putHandle);
+
+// Friends, battles, days drunk together. Every change answers with the whole /social.
+router.get("/social", getSocial);
+router.get("/people/:handle", peopleLimiter, getPerson);
+router.post("/friends", peopleLimiter, validate(handleSchema), inviteFriend);
+router.post("/friends/:userId/accept", acceptFriend);
+router.delete("/friends/:userId", removeFriend);
+router.get("/friends/:userId/calendar", getFriendCalendar);
+router.post("/blocks", validate(personSchema), blockPerson);
+router.delete("/blocks/:userId", unblockPerson);
+router.post("/together", validate(togetherSchema), markTogether);
+router.delete("/together/:date/:userId", unmarkTogether);
+router.post("/contests", validate(contestSchema), createContest);
+router.post("/contests/:id/accept", validate(acceptContestSchema), acceptContest);
+router.delete("/contests/:id", quitContest);
 
 router.post("/sync/push", validate(pushSchema), push);
 router.get("/sync/pull", validate(pullSchema, "query"), pull);

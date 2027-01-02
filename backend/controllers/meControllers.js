@@ -3,6 +3,7 @@ import SessionModel from "../models/session.js";
 import { checkPassword, hashPassword, verifyPassword } from "../utils/passwords.js";
 import { AppError } from "../utils/AppError.js";
 import { deleteUserData } from "../utils/userData.js";
+import { ensureHandle } from "../utils/handles.js";
 import { logSecurityEvent } from "../utils/securityLog.js";
 
 const findUser = async (userId) => {
@@ -12,7 +13,7 @@ const findUser = async (userId) => {
 };
 
 export const getMe = async (req, res) => {
-  const user = await findUser(req.userId);
+  const user = await ensureHandle(await findUser(req.userId));
   res.json({ user: user.toPublic() });
 };
 

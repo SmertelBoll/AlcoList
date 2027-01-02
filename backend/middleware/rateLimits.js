@@ -12,4 +12,6 @@ const base = {
 // Login, registration and Google sign-in, per IP. The per-account lockout lives in the login controller.
 export const authLimiter = rateLimit({ ...base, limit: 20 });
 export const refreshLimiter = rateLimit({ ...base, limit: 120 });
+// Looking people up and inviting them: enough for a person, too few to go through handles one by one.
+export const peopleLimiter = rateLimit({ ...base, limit: 60 });
 export const supportLimiter = rateLimit({ ...base, windowMs: 60 * 60 * 1000, limit: 10 });

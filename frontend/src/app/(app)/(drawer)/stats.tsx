@@ -8,7 +8,7 @@ import { daysSinceLast, periodStats, volumeBuckets, type Bucket } from "@/data/s
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 import { radius, spacing } from "@/theme/tokens";
-import { capitalize, formatMonthName, formatShortDay, parseLocalDate, weekdayNames } from "@/utils/dates";
+import { addDays, capitalize, formatMonthName, formatShortDay, parseLocalDate, weekdayNames } from "@/utils/dates";
 import { formatMoney } from "@/utils/money";
 import { currentPeriod, formatPeriod, isLatestPeriod, shiftPeriod, type PeriodRange } from "@/utils/periods";
 import { useKeptScroll } from "@/utils/useKeptScroll";
@@ -67,6 +67,19 @@ export default function StatsScreen() {
   }, [span, moved, firstDay, entries, today]);
 
   const stats = useMemo(() => periodStats(entries, range, today, currency, rates), [entries, range, today, currency, rates]);
+  // The period before, as many days of it as have passed of this one: otherwise a month just begun always looks better.
+  const before = useMemo(() => {
+    if (span === "all") return null;
+    const previous = shiftPeriod(range, -1, firstDay);
+    const passed = addDays(previous.start, periodStats([], range, today, currency, rates).dayCount - 1);
+    const compared: PeriodRange = { kind: "custom", start: previous.start, end: passed < previous.end ? passed : previous.end };
+    return { range: compared, stats: periodStats(entries, compared, today, currency, rates) };
+  }, [span, range, firstDay, entries, today, currency, rates]);
+  const difference = (now: number, was: number | undefined, format: (value: number) => string) => {
+    if (was === undefined) return undefined;
+    const by = format(Math.abs(now - was));
+    return by === format(0) ? "=" : `${now > was ? "↑" : "↓"} ${by}`;
+  };
   const buckets = useMemo(() => volumeBuckets(entries, range), [entries, range]);
   const since = useMemo(() => daysSinceLast(entries, today), [entries, today]);
   const money = (minor: number) => formatMoney(Math.round(minor / 100) * 100, currency, lang);
@@ -124,7 +137,7 @@ export default function StatsScreen() {
         // Everything in the title's row.
         <ScreenHeader
           title={t("nav.stats")}
-          left="none"
+          left="menu"
           right={
             <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, marginRight: spacing.sm }}>
               <View style={{ width: 290 }}>{periodRow}</View>
@@ -134,7 +147,7 @@ export default function StatsScreen() {
           }
         />
       ) : (
-        <ScreenHeader title={t("nav.stats")} left="none">
+        <ScreenHeader title={t("nav.stats")} left="menu">
           <View style={{ paddingHorizontal: padding, gap: spacing.xs }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
               <View style={{ flex: 1 }}>{spanSwitch}</View>
@@ -174,10 +187,15 @@ export default function StatsScreen() {
           right={
             <>
               <View style={{ flexDirection: "row", flexGrow: 1, gap }}>
-                <StatTile label={t("entry.volume")} value={formatVolume(stats.volume, lang, t)} />
-                <StatTile label={t("stats.pure")} value={formatVolume(stats.pureAlcohol, lang, t)} />
-                <StatTile label={t("stats.spent")} value={money(stats.spent)} />
+                <StatTile label={t("entry.volume")} value={formatVolume(stats.volume, lang, t)} change={difference(stats.volume, before?.stats.volume, (value) => formatVolume(value, lang, t))} />
+                <StatTile label={t("stats.pure")} value={formatVolume(stats.pureAlcohol, lang, t)} change={difference(stats.pureAlcohol, before?.stats.pureAlcohol, (value) => formatVolume(value, lang, t))} />
+                <StatTile label={t("stats.spent")} value={money(stats.spent)} change={difference(stats.spent, before?.stats.spent, money)} />
               </View>
+              {before && (
+                <AppText variant="caption" secondary style={{ textAlign: "center" }}>
+                  {t("stats.versus", { period: formatPeriod(before.range, lang) })}
+                </AppText>
+              )}
               <View style={{ flexDirection: "row", flexGrow: 1, gap }}>
                 <StatTile label={t("stats.longest")} value={String(stats.longestSober)} />
                 <StatTile label={t("stats.since")} value={since === null ? "—" : String(since)} />
